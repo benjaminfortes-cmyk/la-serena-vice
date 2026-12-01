@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="SETROF SpA">
+<title>La Serena Vice · Panoramas, comercio y patrimonio de La Serena</title>
+<link rel="icon" href="logo-la-serena-vice-app.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+:root{
+  --brand:#C8102E; --brand-dark:#9A0C23; --brand-soft:#FDECEE;
+  --warm-bg:#F7F7F8; --surface:#FFFFFF; --ink:#1F2328; --muted:#6B7178; --line:#E6E8EB;
+  --comer:#E5352B; --cafe:#CA8A04; --noche:#7C3AED; --cultura:#0F9D8A; --compras:#2563EB; --patri:#1F2328; --natu:#16A34A;
+  --shadow-sm:0 2px 8px rgba(20,24,28,.08); --shadow-md:0 8px 24px rgba(20,24,28,.14); --shadow-lg:0 16px 48px rgba(20,24,28,.22);
+  --rail:78px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--warm-bg);-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);background:var(--surface);z-index:1000;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0 16px;box-shadow:1px 0 0 var(--line)}
+.rail__logo{width:42px;height:42px;border-radius:12px;background:#140306;color:#fff;display:grid;place-items:center;font-size:1.5rem;margin-bottom:14px;cursor:pointer}
+.rail__item{width:52px;height:48px;border-radius:14px;border:0;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink);position:relative}
+.rail__item i{font-size:1.55rem}
+.rail__item:hover{background:var(--warm-bg)}
+.rail__item--on{background:var(--brand-soft);color:var(--brand-dark)}
+.rail__item[data-tip]:hover::after{content:attr(data-tip);position:absolute;left:60px;top:50%;transform:translateY(-50%);background:var(--ink);color:#fff;font-size:.75rem;font-weight:700;padding:5px 9px;border-radius:8px;white-space:nowrap}
+.rail__pub{display:grid;justify-items:center;gap:4px;border:0;background:none;cursor:pointer;margin:4px 0 6px;font-size:.72rem;font-weight:800;color:var(--brand-dark)}
+.rail__pub span{width:36px;height:36px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1.3rem;box-shadow:0 6px 14px rgba(200,16,46,.35)}
+.rail__badge{position:absolute;top:8px;right:10px;min-width:16px;height:16px;border-radius:999px;background:var(--brand);color:#fff;font-size:.6rem;font-weight:800;display:grid;place-items:center;padding:0 4px;box-shadow:0 0 0 2px #fff}
+.rail__fin{margin-top:auto}
+.rail__item small{display:none}
+.home{position:fixed;left:var(--rail);top:0;right:0;bottom:0;overflow:auto;z-index:900;background:linear-gradient(160deg,#D3203B 0%,#B10F29 45%,#7E0A1C 100%);color:#fff}
+.home__in{max-width:600px;margin:0 auto;padding:36px 20px 60px;text-align:center}
+.home__sellos{display:flex;justify-content:center;gap:6px;margin-bottom:12px}
+.home__sellos span{width:24px;height:24px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-size:.8rem}
+.home h1{font-size:2.15rem;font-weight:800;letter-spacing:-.01em}
+.home .sub{font-size:1.1rem;font-weight:500;opacity:.95;margin-top:4px}
+.home h2{font-size:1.45rem;font-weight:800;margin-top:10px}
+.home .intro{font-size:.92rem;line-height:1.45;opacity:.95;margin-top:4px}
+.home h3{font-size:1.02rem;font-weight:800;margin:26px 0 14px}
+.leg{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px;text-align:left}
+.leg div{display:flex;gap:10px;align-items:flex-start}
+.leg b{display:block;font-size:.9rem}
+.leg small{font-size:.82rem;opacity:.9}
+.mpin{flex:0 0 26px;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2px solid #fff;display:grid;place-items:center;background:var(--c);margin-top:2px}
+.mpin i{transform:rotate(45deg);color:#fff;font-size:.78rem}
+.opcion{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);border-radius:12px;padding:13px 16px;margin-bottom:9px;cursor:pointer;color:#fff;transition:background .15s}
+.opcion:hover{background:rgba(255,255,255,.2)}
+.opcion>i:first-child{font-size:1.45rem}
+.opcion b{display:block;font-size:.98rem}
+.opcion small{font-size:.84rem;opacity:.92}
+.opcion>i:last-child{margin-left:auto;opacity:.8}
+.pill{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 22px;font-weight:800;cursor:pointer;background:#fff;color:var(--brand-dark);margin-top:8px;box-shadow:var(--shadow-sm)}
+.home hr{border:0;border-top:1px solid rgba(255,255,255,.25);margin:30px 0 0}
+.pasos{text-align:left}
+.pasos div{display:flex;gap:10px;margin-bottom:10px;font-size:.9rem;line-height:1.4}
+.pasos span{flex:0 0 20px;height:20px;border-radius:50%;background:rgba(255,255,255,.25);display:grid;place-items:center;font-size:.72rem;font-weight:800;margin-top:1px}
+#map{position:fixed;left:var(--rail);top:0;right:0;bottom:0;background:#eef0f2}
+.flotante{position:fixed;z-index:600;left:calc(var(--rail) + 16px);top:16px;display:grid;gap:8px;justify-items:start}
+.buscar{display:flex;align-items:center;gap:8px;width:236px;background:var(--surface);border-radius:999px;padding:10px 16px;box-shadow:var(--shadow-md)}
+.buscar i{color:var(--muted);font-size:1.1rem}
+.buscar input{border:0;outline:0;background:none;flex:1;min-width:0}
+.filtros{background:var(--surface);border-radius:16px;padding:5px;box-shadow:var(--shadow-md);min-width:218px}
+.filtro{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;border-radius:11px;padding:8px 12px;font-weight:700;font-size:.9rem;color:var(--ink);cursor:pointer;text-align:left}
+.filtro i.dot{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.filtro--on{background:var(--brand-soft);color:var(--brand-dark)}
+.filtro small{margin-left:auto;color:var(--muted);font-weight:700;font-size:.75rem}
+.chip-btn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.9rem;color:var(--brand-dark);box-shadow:var(--shadow-md);cursor:pointer}
+.chip-btn i{font-size:1.1rem}
+.chip-btn--on{background:var(--brand);color:#fff}
+.lugares{display:flex;flex-direction:column;gap:8px}
+.fab{position:fixed;z-index:600;right:22px;bottom:24px;width:62px;height:62px;border-radius:50%;border:0;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:1.9rem;cursor:pointer;box-shadow:0 10px 22px rgba(200,16,46,.4)}
+.maplibregl-ctrl-bottom-right{bottom:96px!important;right:12px}
+.maplibregl-ctrl-group{border-radius:10px!important;box-shadow:var(--shadow-sm)!important}
+.creditos{position:fixed;z-index:500;left:calc(var(--rail) + 6px);bottom:4px;font-size:.68rem;color:#444;background:rgba(255,255,255,.8);padding:2px 7px;border-radius:6px}
+.acciones-mapa{position:fixed;z-index:600;left:calc(var(--rail) + 16px);bottom:26px;display:flex;gap:8px}
+.ficha{position:fixed;z-index:800;top:16px;right:16px;bottom:16px;width:390px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow-lg);overflow:hidden;display:flex;flex-direction:column;transform:translateX(calc(100% + 30px));transition:transform .32s cubic-bezier(.22,.61,.36,1)}
+.ficha--open{transform:none}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--strip);color:#fff;padding:11px 14px 11px 18px}
+.strip__l{display:flex;align-items:center;gap:8px;font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase}
+.strip__r{display:flex;align-items:center;gap:10px;font-size:.8rem;font-weight:700}
+.x{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:1.1rem}
+.ficha__body{flex:1;overflow:auto;padding-bottom:18px}
+.foto{position:relative;height:160px;display:grid;place-items:center;background:var(--foto);color:rgba(255,255,255,.95);font-size:4.4rem}
+.badge{position:absolute;bottom:12px;left:12px;background:var(--surface);color:var(--ink);font-weight:800;font-size:.8rem;padding:6px 12px;border-radius:999px;box-shadow:var(--shadow-sm);display:flex;align-items:center;gap:6px}
+.badge--r{left:auto;right:12px;color:var(--brand-dark)}
+.det{padding:16px 18px 0}
+.det h3{font-size:1.35rem;font-weight:800;line-height:1.2}
+.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:.84rem;color:var(--muted);margin-top:5px}
+.meta span{display:flex;align-items:center;gap:5px}
+.texto{font-size:.9rem;line-height:1.55;color:#3b4046;margin-top:12px}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.dato{background:var(--warm-bg);border-radius:12px;padding:10px}
+.dato b{display:block;font-size:1.02rem;font-weight:800}
+.dato small{font-size:.72rem;color:var(--muted)}
+.nota{display:flex;align-items:center;gap:12px;margin-top:14px;background:var(--warm-bg);border-radius:14px;padding:10px 14px}
+.nota b{font-size:1.7rem;font-weight:800}
+.nota small{display:block;font-size:.78rem;color:var(--muted)}
+.estr{color:#E0A100;letter-spacing:1px}
+.cupon{display:flex;align-items:center;gap:12px;margin-top:12px;border:2px dashed var(--brand);border-radius:16px;padding:12px}
+.cupon>i{font-size:1.8rem;color:var(--brand)}
+.cupon b{display:block;color:var(--brand-dark);font-size:.95rem}
+.cupon small{font-size:.76rem;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.9rem;cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn i{font-size:1.15em}
+.btn--pri{background:var(--brand);color:#fff}
+.btn--ghost{background:var(--brand-soft);color:var(--brand-dark)}
+.btn--wsp{background:#eafaf0;color:#16A34A;box-shadow:inset 0 0 0 1.5px #b6e6c8}
+.btn--sm{padding:8px 14px;font-size:.82rem}
+.cupon .btn{margin-left:auto}
+.ok{background:var(--natu)!important}
+.sec{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:18px 0 6px}
+.resena{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}
+.resena div{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:800}
+.av{width:28px;height:28px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:.72rem}
+.resena em{margin-left:auto;font-style:normal;color:#E0A100;font-size:.8rem}
+.resena p{font-size:.84rem;line-height:1.45;color:#3b4046;margin-top:6px}
+.escribe{display:flex;align-items:center;gap:8px;margin-top:10px;border:1.5px dashed #d9dde1;border-radius:14px;padding:11px 12px;font-size:.82rem;color:var(--muted)}
+.escribe i{font-size:1.3rem;color:var(--brand)}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.acc .btn--pri{grid-column:1/-1}
+.fila{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:10px;margin-top:8px;cursor:pointer}
+.fila:hover{border-color:var(--c)}
+.fila__i{flex:0 0 46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;color:var(--c);background:#F4F1EE;background-size:cover;background-position:center;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.fila__mono{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:1.05rem;letter-spacing:.02em;color:#3A2A2D;background:linear-gradient(160deg,#FBF8F5,#EFE8E1);position:relative}
+.fila__mono::after{content:'';position:absolute;left:8px;right:8px;bottom:7px;height:2px;border-radius:2px;background:var(--c);opacity:.85}
+.fila b{display:block;font-size:.9rem}
+.fila small{font-size:.78rem;color:var(--muted)}
+.perfil{margin-top:12px;background:var(--warm-bg);border-radius:14px;padding:12px}
+.perfil svg{width:100%;height:80px;display:block}
+.perfil small{font-size:.74rem;color:var(--muted);display:flex;justify-content:space-between}
+.tips div{display:flex;gap:8px;font-size:.84rem;color:#3b4046;margin-top:6px;align-items:flex-start}
+.tips i{color:var(--natu);font-size:1.1rem;margin-top:1px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{border:1.5px solid var(--line);border-radius:14px;padding:12px}
+.kpi i{font-size:1.3rem;color:var(--brand)}
+.kpi b{display:block;font-size:1.4rem;font-weight:800;margin-top:4px}
+.kpi small{font-size:.74rem;color:var(--muted)}
+.kpi em{display:block;font-style:normal;color:var(--natu);font-weight:800;font-size:.74rem;margin-top:2px}
+.bloque{border:1.5px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}
+.bloque h5{font-size:.84rem;font-weight:800;margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.barra{display:flex;align-items:center;gap:8px;font-size:.78rem;margin:6px 0}
+.barra span{width:92px;color:var(--muted)}
+.barra div{height:9px;border-radius:5px;background:var(--brand)}
+.alerta{display:flex;gap:10px;background:#FFF6E6;border-radius:14px;padding:12px;margin-top:8px;font-size:.8rem;color:#7a4b00;line-height:1.4}
+.alerta i{font-size:1.4rem;color:#CA8A04}
+.campo{display:grid;gap:5px;margin-top:12px;font-size:.82rem;font-weight:800}
+.campo input,.campo select{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:500;outline:0}
+.campo input:focus,.campo select:focus{border-color:var(--brand)}
+.sens{display:inline-flex;width:max-content;align-items:center;gap:6px;background:#140306;color:#fff;border-radius:999px;padding:5px 10px 5px 6px;font-size:.74rem;font-weight:700;box-shadow:0 6px 14px rgba(0,0,0,.3);white-space:nowrap}
+.sens i{width:22px;height:22px;border-radius:50%;background:#FF4D5E;display:grid;place-items:center;font-size:.8rem}
+.sens::before{content:'';position:absolute;left:4px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;background:rgba(255,77,94,.5);animation:sens-pulse 1.6s ease-out infinite}
+.sens small{display:block;font-size:.6rem;font-weight:600;opacity:.75}
+@keyframes sens-pulse{from{transform:scale(.8);opacity:1}to{transform:scale(2.4);opacity:0}}
+.bus-tag{cursor:pointer;width:max-content;background:#fff;color:#C8102E;border-radius:999px;padding:1px 7px;font-size:.62rem;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.parada{width:max-content;display:flex;align-items:center;gap:5px;background:#fff;border:2px solid #D52B1E;color:#1F2328;border-radius:999px;padding:2px 8px 2px 3px;font-size:.66rem;font-weight:800;box-shadow:0 3px 8px rgba(0,0,0,.2)}
+.parada i{width:18px;height:18px;border-radius:50%;background:#D52B1E;color:#fff;display:grid;place-items:center;font-size:.7rem}
+.panos{position:fixed;z-index:950;left:var(--rail);top:0;right:0;bottom:0;overflow:auto;background:#FAF7F5}
+.panos__hero{background:radial-gradient(120% 140% at 85% 0%,#E8505F 0%,#C8102E 38%,#5A0716 100%);color:#fff;padding:34px 40px 70px;position:relative;overflow:hidden}
+.panos__hero::after{content:'';position:absolute;right:-60px;top:-40px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,179,107,.45),rgba(255,179,107,0) 65%)}
+.panos__volver{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;backdrop-filter:blur(6px);margin-bottom:22px}
+.panos__volver:hover{background:rgba(255,255,255,.26)}
+.panos__top{display:flex;align-items:center;gap:28px;flex-wrap:wrap;position:relative;z-index:1}
+.panos__logo{height:150px;border-radius:26px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.panos__hero h1{font-size:2.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.05;position:relative;z-index:1}
+.panos__hero p{opacity:.88;margin-top:8px;font-weight:600;position:relative;z-index:1}
+.panos__busca{position:relative;z-index:2;margin:-30px 40px 0;background:#fff;border-radius:20px;box-shadow:0 18px 40px rgba(90,7,22,.18);padding:10px 12px 12px}
+.panos__in{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid #F1E6E7}
+.panos__in i{font-size:1.3rem;color:#C8102E}.panos__in input{flex:1;border:0;outline:0;font:inherit;font-size:1.05rem;font-weight:600;color:#1F2328;background:none}
+.panos__chips{display:flex;gap:8px;flex-wrap:wrap;padding:12px 6px 2px}
+.pchip{border:1.5px solid #EADDDF;background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:.85rem;font-weight:700;color:#5b4a4d;cursor:pointer}
+.pchip--on{background:#1F0A0E;border-color:#1F0A0E;color:#fff}
+.panos__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:34px 28px;padding:34px 44px 60px}
+.postal{background:#fff;padding:12px 12px 16px;box-shadow:0 2px 6px rgba(0,0,0,.08),0 14px 28px rgba(0,0,0,.08);cursor:pointer;transition:transform .25s,box-shadow .25s;position:relative}
+.postal:nth-child(odd){transform:rotate(-1.4deg)}.postal:nth-child(even){transform:rotate(1.2deg)}
+.postal:hover{transform:rotate(0) translateY(-4px);box-shadow:0 4px 10px rgba(0,0,0,.1),0 22px 40px rgba(0,0,0,.14)}
+.postal__foto{height:200px;background-size:cover;position:relative}
+.postal__fav{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#C8102E;display:grid;place-items:center;font-size:1.05rem;cursor:pointer}
+.postal h3{font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:1.3rem;margin:12px 0 2px;color:#1a1a1a}
+.postal p{font-size:.8rem;color:#6e6466}
+.postal em{display:inline-block;margin-top:10px;font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#C8102E;border:1.5px solid #C8102E;border-radius:3px;padding:3px 6px;transform:rotate(-3deg)}
+.pcard{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 1px 0 #EFE4E5,0 10px 26px rgba(58,10,18,.07);display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s;cursor:pointer}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 1px 0 #EFE4E5,0 16px 34px rgba(58,10,18,.14)}
+.pcard--big{grid-column:span 2;grid-row:span 2}
+.pcard__img{height:170px;background-size:cover;background-position:center;position:relative}
+.pcard--big .pcard__img{height:auto;flex:1;min-height:320px}
+.pcard__cover{height:170px;display:flex;align-items:flex-end;padding:16px 16px 18px;color:#fff;font-family:Georgia,serif;font-size:1.3rem;font-weight:700;line-height:1.05;letter-spacing:-.01em}
+.pcard__when{position:absolute;left:12px;top:12px;background:rgba(20,3,6,.78);backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:5px 11px;font-size:.75rem;font-weight:800}
+.pcard__fav{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#C8102E;display:grid;place-items:center;font-size:1.1rem;cursor:pointer}
+.pcard__b{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.pcard__b h3{font-size:1.08rem;font-weight:800;color:#1F2328;letter-spacing:-.01em}
+.pcard--big .pcard__b h3{font-size:1.5rem}
+.pcard__meta{font-size:.82rem;color:#6B7178;font-weight:600}
+.pcard__tags{display:flex;gap:6px;flex-wrap:wrap}.pcard__tags span{font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8E0B20;background:#FDECEE;border-radius:6px;padding:3px 7px}
+.pcard__go{margin-top:6px;align-self:flex-start;border:0;background:#C8102E;color:#fff;border-radius:999px;padding:9px 14px;font:inherit;font-size:.82rem;font-weight:800;cursor:pointer;display:flex;gap:6px;align-items:center}
+.panos__vacio{grid-column:1/-1;text-align:center;color:#8a7376;padding:40px;font-weight:600}
+.panos__nota{padding:0 40px 30px;color:#a08a8e;font-size:.78rem}
+@media (max-width:820px){.panos{bottom:var(--bar)}.panos__logo{height:96px;border-radius:18px}.panos__top{gap:16px}.panos__hero{padding:26px 18px 60px}.panos__hero h1{font-size:1.9rem}.panos__busca{margin:-30px 12px 0}.panos__grid{padding:24px 18px 40px;grid-template-columns:1fr}.pcard--big{grid-column:auto;grid-row:auto}.pcard--big .pcard__img{min-height:220px}.panos__nota{padding:0 14px 24px}}
+.pin-wrap{width:40px;height:52px;display:flex;align-items:flex-start;justify-content:center}
+.pin{width:40px;height:40px;position:relative;background:var(--pin);border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:var(--shadow-md);border:3px solid #fff;cursor:pointer;animation:pin-pop .35s cubic-bezier(.18,.89,.32,1.28)}
+.pin__icon{position:absolute;inset:0;display:grid;place-items:center;transform:rotate(45deg);font-size:1.1rem;color:#fff}
+.pin--sel{animation:pin-latido 1.1s ease-out infinite}
+.pin--gris{background:#9AA0A6}
+.pin__sello{position:absolute;top:-11px;right:-13px;transform:rotate(45deg);width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--brand);color:var(--brand);display:grid;place-items:center;font-size:.78rem}
+@keyframes pin-pop{from{transform:rotate(-45deg) scale(0)}to{transform:rotate(-45deg) scale(1)}}
+@keyframes pin-latido{0%{box-shadow:var(--shadow-md),0 0 0 0 rgba(200,16,46,.55)}70%{box-shadow:var(--shadow-md),0 0 0 18px rgba(200,16,46,0)}100%{box-shadow:var(--shadow-md),0 0 0 0 rgba(200,16,46,0)}}
+.etq{display:flex;align-items:center;gap:6px;background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 10px 4px 4px;font-weight:800;font-size:.74rem;box-shadow:var(--shadow-md);cursor:pointer;white-space:nowrap}
+.etq i{width:22px;height:22px;border-radius:50%;background:var(--patri);color:#fff;display:grid;place-items:center;font-size:.8rem}
+.etq .n{background:var(--brand);color:#fff;border-radius:999px;padding:1px 7px;font-size:.68rem}
+.caminante{width:22px;height:22px;border-radius:50%;background:var(--natu);border:3px solid #fff;box-shadow:0 0 0 6px rgba(22,163,74,.25),var(--shadow-md)}
+.toast{position:fixed;z-index:2000;left:50%;top:18px;transform:translate(-50%,-16px);opacity:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:.86rem;display:flex;gap:8px;align-items:center;transition:.25s;pointer-events:none}
+.toast--on{opacity:1;transform:translate(-50%,0)}
+.guia{position:fixed;z-index:700;left:50%;bottom:24px;transform:translateX(-50%);background:var(--surface);border-radius:999px;box-shadow:var(--shadow-lg);padding:6px 6px 6px 16px;display:none;align-items:center;gap:12px;font-weight:800;font-size:.88rem}
+.guia--on{display:flex}
+.guia .num{background:var(--brand);color:#fff;border-radius:999px;padding:3px 10px;font-size:.78rem}
+[hidden]{display:none!important}
+@media (max-width:820px){
+ :root{--rail:0px;--bar:66px}
+ .rail{top:auto;bottom:0;left:0;right:0;width:auto;height:calc(var(--bar) + env(safe-area-inset-bottom));padding:0 6px env(safe-area-inset-bottom);flex-direction:row;justify-content:space-around;align-items:center;gap:0;box-shadow:0 -1px 0 var(--line),0 -6px 18px rgba(0,0,0,.06)}
+ .rail .rail__logo,.rail .rail__fin,.rail .rail__inst{display:none!important}
+ .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib{display:none}
+ .rail__item{width:auto;min-width:54px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 4px}
+ .rail__item i{font-size:1.4rem}.rail__item small{display:block;font-size:.64rem;font-weight:700}
+ .rail__item[data-tip]:hover::after{display:none}
+ .rail__pub{margin:-26px 0 0}.rail__pub span{width:50px;height:50px;font-size:1.45rem;box-shadow:0 0 0 5px #fff,0 8px 18px rgba(200,16,46,.4)}
+ .rail__badge{top:4px;right:6px}
+ #map{bottom:var(--bar)}
+ .flotante{left:10px;right:10px;top:10px;justify-items:stretch}
+ .buscar{width:auto}.filtros{display:none}
+ .lugares{flex-direction:row;overflow-x:auto;padding-bottom:2px}.lugares .chip-btn{white-space:nowrap;flex:none}
+ .acciones-mapa{left:10px;bottom:calc(var(--bar) + 26px)}
+ .fab{display:none}
+ .creditos{left:10px;right:10px;bottom:calc(var(--bar) + 4px);font-size:.6rem;text-align:center}
+ .ficha{left:8px;right:8px;top:auto;bottom:calc(var(--bar) + 8px);height:62%;width:auto}
+ .leg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="rail">
+  <div class="rail__logo" onclick="ir('mapa');zona('plaza')" title="La Serena Vice"><img src="logo-la-serena-vice.png" alt="La Serena Vice" style="width:34px;height:34px"></div>
+  <button class="rail__item rail__item--on" data-v="mapa" data-tip="Mapa" onclick="ir('mapa')"><i class="ph ph-map-trifold"></i><small>Mapa</small></button>
+  <button class="rail__item" data-v="panoramas" data-tip="Panoramas" onclick="ir('panoramas')"><i class="ph ph-sparkle"></i><small>Panoramas</small></button>
+  <button class="rail__pub" onclick="publicar()"><span><i class="ph-bold ph-storefront"></i></span>Mi local</button>
+  <button class="rail__item" data-v="pasaporte" data-tip="Pasaporte Serenense" onclick="pasaporte()"><i class="ph ph-stamp"></i><small>Pasaporte</small><span class="rail__badge" id="timbres">0</span></button>
+  <button class="rail__item" data-tip="Avisos" style="cursor:default"><i class="ph ph-bell"></i><small>Avisos</small></button>
+  <button class="rail__item" data-v="camara" data-tip="Panel de la Cámara" onclick="ir('camara')"><i class="ph ph-chart-bar"></i><small>Cámara</small></button>
+  <button class="rail__item rail__inst" data-tip="Instalar app" style="cursor:default"><i class="ph ph-download-simple"></i></button>
+  <button class="rail__item rail__fin" data-tip="Instagram"><i class="ph ph-instagram-logo"></i></button>
+</nav>
+
+<section class="home" id="home" hidden>
+  <div class="home__in">
+    <div class="home__sellos"><img src="logo-la-serena-vice-fondo-oscuro.png" alt="La Serena Vice" style="height:86px;border-radius:14px;box-shadow:0 8px 20px rgba(0,0,0,.25)"></div>
+    <h1>La Serena Vice</h1>
+    <p class="sub">Panoramas, comercio y patrimonio de La Serena</p>
+    <h2>Vive la ciudad como un serenense</h2>
+    <p class="intro">Mapa oficial y gratuito con los panoramas de hoy, los locales socios de la Cámara de Comercio y Turismo, rutas patrimoniales y senderos. <b>Sin descargar nada:</b> escaneas el QR y entras.</p>
+
+    <h3>¿Qué significa cada pin del mapa?</h3>
+    <div class="leg">
+      <div><span class="mpin" style="--c:var(--comer)"><i class="ph-fill ph-fork-knife"></i></span><span><b>Rojo · Comer</b><small>Restoranes, picadas y cocinerías.</small></span></div>
+      <div><span class="mpin" style="--c:var(--cafe)"><i class="ph-fill ph-coffee"></i></span><span><b>Mostaza · Café y dulces</b><small>Cafés, pastelerías y heladerías.</small></span></div>
+      <div><span class="mpin" style="--c:var(--noche)"><i class="ph-fill ph-martini"></i></span><span><b>Morado · Noche</b><small>Bares, pisquerías y música en vivo.</small></span></div>
+      <div><span class="mpin" style="--c:var(--cultura)"><i class="ph-fill ph-mask-happy"></i></span><span><b>Turquesa · Cultura</b><small>Eventos, tours y museos.</small></span></div>
+      <div><span class="mpin" style="--c:var(--compras)"><i class="ph-fill ph-shopping-bag-open"></i></span><span><b>Azul · Compras</b><small>Artesanía, diseño y tiendas.</small></span></div>
+      <div><span class="mpin" style="--c:var(--natu)"><i class="ph-fill ph-mountains"></i></span><span><b>Verde · Naturaleza</b><small>Senderos, miradores y playa.</small></span></div>
+    </div>
+
+    <h3>¿Qué quieres hacer hoy?</h3>
+    <button class="opcion" onclick="ir('mapa');zona('plaza')"><i class="ph ph-tree-evergreen"></i><span><b>Recorrer la Plaza de Armas</b><small>Ruta patrimonial de 4 paradas y locales con cupón.</small></span><i class="ph ph-caret-right"></i></button>
+    <button class="opcion" onclick="ir('mapa');zona('faro')"><i class="ph ph-lighthouse"></i><span><b>Ver el atardecer en el Faro</b><small>El símbolo de la ciudad y la Avenida del Mar.</small></span><i class="ph ph-caret-right"></i></button>
+    <button class="opcion" onclick="ir('mapa');zona('cerro')"><i class="ph ph-mountains"></i><span><b>Subir al Cerro Grande</b><small>Sendero de 4,5 km con vista a toda la bahía.</small></span><i class="ph ph-caret-right"></i></button>
+    <button class="opcion" onclick="ir('lista')"><i class="ph ph-fork-knife"></i><span><b>Comer algo cerca</b><small>Locales socios abiertos ahora, con reseñas.</small></span><i class="ph ph-caret-right"></i></button>
+    <button class="opcion" onclick="publicar()"><i class="ph ph-storefront"></i><span><b>Tengo un local</b><small>Publica tu panorama o tu cupón en 2 minutos.</small></span><i class="ph ph-caret-right"></i></button>
+    <button class="pill" onclick="ir('mapa')"><i class="ph ph-map-trifold"></i>Ver todo el mapa</button>
+    <hr>
+    <h3>¿Cómo funciona?</h3>
+    <div class="pasos">
+      <div><span>1</span><p><b>No necesitas registrarte.</b> Escaneas el QR del hotel, el terminal o el local y entras al tiro.</p></div>
+      <div><span>2</span><p>¿Buscas qué hacer? <b>Mira el mapa</b> y filtra por comer, noche, cultura o naturaleza.</p></div>
+      <div><span>3</span><p>Muestra tu <b>cupón</b> en el local, deja tu <b>reseña</b> y suma timbres a tu <b>Pasaporte Serenense</b>.</p></div>
+      <div><span>4</span><p>Los locales publican sus panoramas y la <b>Cámara de Comercio</b> ve en su panel qué funciona.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="panos" id="panos" hidden>
+  <div class="panos__hero"><button class="panos__volver" onclick="ir('mapa')"><i class="ph-bold ph-arrow-left"></i>Volver al mapa</button>
+    <div class="panos__top"><img src="logo-la-serena-vice-fondo-oscuro.png" alt="La Serena Vice" class="panos__logo"><div><h1>Panoramas disponibles</h1><p id="panosSub">Hoy y este fin de semana</p></div></div></div>
+  <div class="panos__busca"><div class="panos__in"><i class="ph-bold ph-magnifying-glass"></i><input id="pq" placeholder="Busca un plan, un lugar o una comida"></div><div class="panos__chips" id="pchips"></div></div>
+  <div class="panos__grid" id="pgrid"></div>
+  <p class="panos__nota">Panoramas de ejemplo para la demo. En la versión real los publican los locales registrados y la Cámara. Fotos: Rjcastillo, Bahnhofsralf, Aguslepe, Víctor Sáez Barros, Seba Flores (CC BY-SA, Wikimedia Commons) · Oriente: completosoriente.cl</p>
+</section>
+
+<div id="map"></div>
+<div class="flotante" id="flot">
+  <label class="buscar"><i class="ph ph-magnifying-glass"></i><input id="q" placeholder="Buscar local o panorama"></label>
+  <div class="filtros" id="filtros"></div>
+  <div class="lugares">
+    <button class="chip-btn" data-z="plaza" onclick="zona('plaza')"><i class="ph ph-tree-evergreen"></i>Plaza de Armas</button>
+    <button class="chip-btn" data-z="faro" onclick="zona('faro')"><i class="ph ph-lighthouse"></i>Faro Monumental</button>
+    <button class="chip-btn" data-z="cerro" onclick="zona('cerro')"><i class="ph ph-mountains"></i>Cerro Grande</button>
+  </div>
+</div>
+<div class="acciones-mapa" id="accMapa">
+  <button class="chip-btn" id="bGiro" onclick="girar()"><i class="ph ph-arrows-clockwise"></i>Vista 360°</button>
+  <button class="chip-btn" id="bBus" onclick="setBus(!busOn)"><i class="ph ph-bus"></i>Bus Red en vivo</button>
+</div>
+<button class="fab" onclick="publicar()" title="Registrar mi local"><i class="ph-bold ph-storefront"></i></button>
+<div class="creditos">Demo · locales, reseñas y métricas de ejemplo · © OpenStreetMap · OpenFreeMap · Terreno: Mapzen/AWS · Desarrollado por <b>SETROF SpA</b></div>
+
+<aside class="ficha" id="ficha"></aside>
+<div class="guia" id="guia"><span class="num" id="gN"></span><span id="gT"></span><button class="btn btn--ghost btn--sm" id="gSig"></button><button class="btn btn--sm" style="background:none" onclick="finGuia()"><i class="ph-bold ph-x"></i></button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+
+const PLAZA=[-71.25195,-29.90272], FARO=[-71.27431,-29.90555], CUMBRE=[-71.222459,-29.937812];
+const CAT={
+ comer:{n:'Comer',c:'#E5352B',i:'ph-fork-knife'}, cafe:{n:'Café y dulces',c:'#CA8A04',i:'ph-coffee'},
+ noche:{n:'Noche',c:'#7C3AED',i:'ph-martini'}, cultura:{n:'Cultura',c:'#0F9D8A',i:'ph-mask-happy'},
+ compras:{n:'Compras',c:'#2563EB',i:'ph-shopping-bag-open'}, natu:{n:'Naturaleza',c:'#16A34A',i:'ph-mountains'}
+};
+
+const SENDERO=[[-71.218992,-29.948781],[-71.21959,-29.948384],[-71.219789,-29.948116],[-71.219568,-29.947944],[-71.219296,-29.947655],[-71.219198,-29.9474],[-71.218731,-29.946709],[-71.218519,-29.946481],[-71.218218,-29.946071],[-71.217963,-29.94587],[-71.217274,-29.945513],[-71.217082,-29.945434],[-71.216667,-29.945335],[-71.216579,-29.945275],[-71.216537,-29.945171],[-71.216584,-29.944996],[-71.216702,-29.944899],[-71.216943,-29.944928],[-71.217166,-29.944958],[-71.217536,-29.944921],[-71.217964,-29.944701],[-71.218121,-29.944634],[-71.218399,-29.944696],[-71.218731,-29.944671],[-71.218993,-29.944576],[-71.219165,-29.944544],[-71.219254,-29.94459],[-71.219432,-29.944795],[-71.219645,-29.944927],[-71.219796,-29.944942],[-71.219831,-29.944859],[-71.219677,-29.944708],[-71.219557,-29.944551],[-71.219435,-29.944344],[-71.219214,-29.944208],[-71.218964,-29.944236],[-71.218568,-29.944236],[-71.218322,-29.944162],[-71.218185,-29.944048],[-71.21806,-29.944014],[-71.217834,-29.944116],[-71.217481,-29.944185],[-71.217185,-29.944046],[-71.216918,-29.943932],[-71.216532,-29.943901],[-71.21626,-29.943875],[-71.216099,-29.943908],[-71.215873,-29.944073],[-71.215482,-29.944242],[-71.214876,-29.944252],[-71.214536,-29.944278],[-71.214242,-29.944319],[-71.214197,-29.944275],[-71.214187,-29.944163],[-71.214206,-29.9441],[-71.214445,-29.943995],[-71.215196,-29.943987],[-71.215844,-29.943689],[-71.21655,-29.94348],[-71.217614,-29.943527],[-71.218042,-29.943364],[-71.218243,-29.94338],[-71.218548,-29.943477],[-71.218968,-29.943464],[-71.219344,-29.943404],[-71.219996,-29.943561],[-71.220172,-29.943534],[-71.220377,-29.943445],[-71.220831,-29.94356],[-71.221481,-29.943542],[-71.221684,-29.943446],[-71.221712,-29.943357],[-71.221627,-29.94332],[-71.22113,-29.943365],[-71.220648,-29.94325],[-71.220303,-29.943136],[-71.219773,-29.943072],[-71.219229,-29.942954],[-71.218684,-29.942896],[-71.218256,-29.942726],[-71.217778,-29.942727],[-71.217226,-29.942606],[-71.216858,-29.942328],[-71.216803,-29.942142],[-71.216633,-29.941823],[-71.216566,-29.94137],[-71.216635,-29.941219],[-71.216741,-29.941189],[-71.216829,-29.941281],[-71.216834,-29.941391],[-71.21691,-29.941549],[-71.217527,-29.942011],[-71.217822,-29.942062],[-71.218217,-29.942019],[-71.218342,-29.941916],[-71.218376,-29.941828],[-71.218482,-29.941754],[-71.218641,-29.94174],[-71.218903,-29.941834],[-71.21921,-29.941868],[-71.219252,-29.941837],[-71.219236,-29.941771],[-71.219151,-29.941663],[-71.219164,-29.941581],[-71.219246,-29.941558],[-71.219315,-29.941607],[-71.219468,-29.941781],[-71.21953,-29.941761],[-71.21951,-29.94168],[-71.219439,-29.941482],[-71.21948,-29.94144],[-71.219544,-29.941465],[-71.219728,-29.941733],[-71.220141,-29.941782],[-71.220439,-29.941625],[-71.220974,-29.941026],[-71.22149,-29.940823],[-71.222036,-29.940611],[-71.222834,-29.940017],[-71.223265,-29.939812],[-71.22362,-29.93972],[-71.224553,-29.939726],[-71.224908,-29.939571],[-71.224973,-29.939444],[-71.224932,-29.939249],[-71.224836,-29.939074],[-71.22467,-29.938923],[-71.224522,-29.938796],[-71.224475,-29.93879],[-71.224431,-29.938832],[-71.224422,-29.938933],[-71.224405,-29.939166],[-71.2243,-29.939257],[-71.224215,-29.939239],[-71.224191,-29.939141],[-71.224144,-29.939033],[-71.223955,-29.938902],[-71.223651,-29.938827],[-71.223511,-29.938839],[-71.223392,-29.938789],[-71.223232,-29.938453],[-71.223054,-29.93827],[-71.222847,-29.938129],[-71.222632,-29.93792],[-71.222459,-29.937812]];
+const HITOS=[
+ {id:'plaza',z:'plaza',n:'Plaza de Armas',ll:PLAZA,ic:'ph-tree-evergreen',orden:1,
+  txt:'Centro fundacional de La Serena, fundada en 1544 y segunda ciudad más antigua de Chile. Su entorno se renovó con el Plan Serena (1948–1952), que le dio al centro su estilo neocolonial.',datos:[['1544','fundación'],['1948–52','Plan Serena'],['Gratis','acceso']]},
+ {id:'catedral',z:'plaza',n:'Catedral de La Serena',ll:[-71.25114,-29.90292],ic:'ph-church',orden:2,alto:22,
+  txt:'Templo neoclásico construido en piedra a partir de 1844, frente a la Plaza de Armas. Es la sede del Arzobispado de La Serena.',datos:[['1844','inicio de obras'],['Piedra','material'],['Neoclásico','estilo']]},
+ {id:'muni',z:'plaza',n:'Municipalidad',ll:[-71.25067,-29.90223],ic:'ph-bank',orden:3,alto:14,
+  txt:'Sede del gobierno comunal, en calle Prat frente a la Plaza de Armas. Cerca está la oficina de información turística.',datos:[['Prat','calle'],['Frente','a la Plaza'],['Gratis','acceso']]},
+ {id:'museo',z:'plaza',n:'Museo Histórico Gabriel González Videla',ll:[-71.25292,-29.90316],ic:'ph-books',orden:4,alto:12,
+  txt:'Casa donde vivió el presidente Gabriel González Videla (1946–1952), impulsor del Plan Serena. Hoy funciona como museo histórico regional.',datos:[['1946–52','presidencia'],['Museo','regional'],['Matta','calle']]},
+ {id:'gore',z:'plaza',n:'Gobierno Regional',ll:[-71.2518,-29.9018],ic:'ph-bank',
+  txt:'Ex Intendencia, construida con el Plan Serena: arcada de piedra en el primer piso, muros ocre y techo de tejas. Frente a la Plaza de Armas por calle Prat.',datos:[['Plan Serena','origen'],['Prat 350','dirección'],['Arcada','de piedra']]},
+ {id:'faro',z:'faro',n:'Faro Monumental',ll:FARO,ic:'ph-lighthouse',
+  txt:'El símbolo de La Serena. Construido con el Plan Serena a comienzos de los años 50, marca el inicio de la Avenida del Mar y es el punto favorito para ver el atardecer.',datos:[['Plan Serena','origen'],['Av. del Mar','inicio'],['Atardecer','mejor hora']]}
+];
+const LOC=[
+ {id:1,z:'plaza',n:'Oriente',sub:'Completos · tradición familiar desde 1950',logo:'logo-oriente.png',foto:'oriente-completo.jpg',socio:true,cat:'comer',ll:[-71.250244,-29.905459],dir:'Av. Balmaceda',r:4.8,nr:312,p:'$',h:'Abierto · cierra 23:30',cup:'15% en completo italiano'},
+ {id:2,z:'plaza',n:'Pasta e Brazza',cat:'comer',ll:[-71.250624,-29.903042],dir:'Gregorio Cordovez 444',p:'$$',h:'Consultar horario'},
+ {id:3,z:'plaza',n:'Trento Café',cat:'cafe',ll:[-71.252665,-29.90381],dir:'Centro histórico',p:'$',h:'Consultar horario'},
+ {id:4,z:'plaza',n:'Caffe Amici',cat:'cafe',ll:[-71.250003,-29.902635],dir:'Balmaceda 465',p:'$',h:'Consultar horario'},
+ {id:5,z:'plaza',n:'Café Colonial',cat:'cafe',ll:[-71.250014,-29.902766],dir:'Balmaceda',p:'$',h:'Consultar horario'},
+ {id:6,z:'plaza',n:'Lighthouse Coffee',cat:'cafe',ll:[-71.252735,-29.90424],dir:'Centro histórico',p:'$',h:'Consultar horario'},
+ {id:7,z:'plaza',n:'Club Jazz La Serena',cat:'noche',ll:[-71.251701,-29.903373],dir:'Gregorio Cordovez',p:'$$',h:'Consultar horario'},
+ {id:8,z:'plaza',n:'Liverpool',cat:'noche',ll:[-71.250421,-29.902138],dir:'Arturo Prat',p:'$$',h:'Consultar horario'},
+ {id:9,z:'plaza',n:'Teatro Centenario',cat:'cultura',ll:[-71.251587,-29.903378],dir:'Gregorio Cordovez 391',p:'Según evento',h:'Ver cartelera'},
+ {id:10,z:'plaza',n:'Museo Sala de Arte Religioso',cat:'cultura',ll:[-71.251037,-29.902588],dir:'Los Carrera 450',p:'Gratis',h:'Consultar horario'},
+ {id:11,z:'plaza',n:'Oficina de Turismo',cat:'cultura',ll:[-71.252775,-29.902564],dir:'Plaza de Armas',p:'Gratis',h:'Consultar horario'},
+ {id:12,z:'plaza',n:'Iglesia Santo Domingo',cat:'cultura',ll:[-71.253752,-29.903478],dir:'Gregorio Cordovez 235',p:'Gratis',h:'Consultar horario'},
+ {id:14,z:'plaza',n:'Caracol Colonial',cat:'compras',ll:[-71.249726,-29.902908],dir:'Balmaceda 460',p:'$',h:'Consultar horario'},
+ {id:15,z:'plaza',n:'Origen Nativo',cat:'compras',ll:[-71.251035,-29.904558],dir:'Eduardo de la Barra',p:'$',h:'Consultar horario'}
+];
+const RES=[[{a:'MV',c:'#2563EB',u:'Martina · Mendoza',s:5,t:'Excelente ubicación y atención. Volvimos dos veces en la semana.'},{a:'RS',c:'#0F9D8A',u:'Rodrigo · Santiago',s:4,t:'El cupón funcionó al tiro desde el celular.'}],
+           [{a:'JP',c:'#7C3AED',u:'Joana · São Paulo',s:5,t:'Nos atendieron en portugués. ¡Muy recomendado!'},{a:'CA',c:'#CA8A04',u:'Camila · Antofagasta',s:5,t:'Ideal para descansar después de recorrer la ciudad.'}]];
+
+let zonaAct='plaza',vista='mapa',filtro='todos',q='',selId=null,flujoOn=false,timbres=0,guia=null,mk=[],etqs=[];
+const $=id=>document.getElementById(id);
+const M2LAT=1/111320, mlon=lat=>1/(111320*Math.cos(lat*Math.PI/180));
+const iniciales=n=>n.replace(/^(La|El|Los|Las)\s+/i,'').split(/\s+/).filter(w=>w.length>2||/^[A-Z]/.test(w)).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const mini=(l,c)=>l.foto?`<span class="fila__i" style="background-image:url(${l.foto})"></span>`:l.logo?`<span class="fila__i" style="background-image:url(${l.logo})"></span>`:`<span class="fila__i fila__mono" style="--c:${c.c}">${iniciales(l.n)}</span>`;
+const FC=f=>({type:'FeatureCollection',features:f});
+const circ=(c,r,n=16)=>{const p=[],k=mlon(c[1]);for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;p.push([c[0]+Math.cos(a)*r*k,c[1]+Math.sin(a)*r*M2LAT])}return[p]};
+const poly=(c,r,n,h,b,color)=>({type:'Feature',properties:{h,b,color},geometry:{type:'Polygon',coordinates:circ(c,r,n)}});
+const dist=(a,b)=>Math.hypot((a[0]-b[0])/mlon(a[1]),(a[1]-b[1])/M2LAT);
+const dentro=(pt,pl)=>{const[x,y]=pt,r=pl[0];let s=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if(((yi>y)!=(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))s=!s}return s};
+const polys=f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.type==='MultiPolygon'?f.geometry.coordinates:[];
+function toast(h){const t=$('toast');t.innerHTML=h;t.classList.add('toast--on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('toast--on'),2600)}
+const nota=r=>r.toFixed(1).replace('.',',');
+const est=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const sv=ll=>`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${ll[1]},${ll[0]}`;
+const ruta=ll=>`https://www.google.com/maps/dir/?api=1&destination=${ll[1]},${ll[0]}&travelmode=walking`;
+const LARGO=SENDERO.reduce((s,p,i)=>i?s+dist(SENDERO[i-1],p):0,0);
+
+const CENTRO_BB=[-71.2575,-29.9085,-71.2465,-29.8985];
+const CENTRO_POLY={type:'Polygon',coordinates:[[[CENTRO_BB[0],CENTRO_BB[1]],[CENTRO_BB[2],CENTRO_BB[1]],[CENTRO_BB[2],CENTRO_BB[3]],[CENTRO_BB[0],CENTRO_BB[3]],[CENTRO_BB[0],CENTRO_BB[1]]]]};
+const map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/positron',center:PLAZA,zoom:17.6,pitch:60,bearing:-25,maxPitch:80,antialias:true});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+map.on('load',()=>{
+
+  map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14});
+  map.setTerrain({source:'dem',exaggeration:1.25});
+  const primerSimbolo=map.getStyle().layers.find(l=>l.type==='symbol')?.id;
+  map.addLayer({id:'relieve',type:'hillshade',source:'dem',paint:{'hillshade-shadow-color':'#9aa3ab','hillshade-highlight-color':'#ffffff','hillshade-exaggeration':.45}},primerSimbolo);
+  map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l['source-layer']==='poi')map.setLayoutProperty(l.id,'visibility','none')});
+
+  map.addSource('sat',{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,bounds:CENTRO_BB,attribution:'Imágenes © Esri, Maxar'});
+  map.addLayer({id:'sat',type:'raster',source:'sat',minzoom:15,paint:{'raster-opacity':['interpolate',['linear'],['zoom'],15,0,16,1],'raster-saturation':-.1,'raster-contrast':-.05,'raster-brightness-max':.74,'raster-brightness-min':.04}},(()=>{const L=map.getStyle().layers;let u=-1;L.forEach((l,i)=>{if(l.type!=='symbol'&&l.id!=='sat')u=i});const s2=L.slice(u+1).find(l=>l.type==='symbol');return s2&&s2.id})());
+
+  map.addLayer({id:'edif',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,filter:['!',['within',CENTRO_POLY]],
+    paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],6],0,'#F2F3F4',12,'#E7E9EB',30,'#DADDE0'],'fill-extrusion-height':['coalesce',['get','render_height'],6],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.95}});
+  ['centro','hl','arb','cop','tro','pileta','faro','haz','ruta','sendero','flujo','calle'].forEach(s=>map.addSource(s,{type:'geojson',data:FC([])}));
+  map.addLayer({id:'flujo',type:'heatmap',source:'flujo',layout:{visibility:'none'},paint:{'heatmap-weight':['get','w'],'heatmap-radius':['interpolate',['linear'],['zoom'],14,25,19,110],'heatmap-intensity':.8,'heatmap-opacity':.6,'heatmap-color':['interpolate',['linear'],['heatmap-density'],0,'rgba(0,0,0,0)',.2,'#FFE1B0',.45,'#FFA552',.7,'#E8503A',1,'#9A0C23']}});
+  map.addLayer({id:'sendero-borde',type:'line',source:'sendero',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],12,4,17,11]}});
+  map.addLayer({id:'sendero',type:'line',source:'sendero',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#16A34A','line-width':['interpolate',['linear'],['zoom'],12,2,17,6]}});
+  map.addLayer({id:'ruta-borde',type:'line',source:'ruta',layout:{'line-cap':'round',visibility:'none'},paint:{'line-color':'#fff','line-width':10}});
+  map.addLayer({id:'ruta',type:'line',source:'ruta',layout:{'line-cap':'round',visibility:'none'},paint:{'line-color':'#C8102E','line-width':5,'line-dasharray':[1.2,1.4]}});
+  const ext=(id,src,extra={})=>map.addLayer({id,type:'fill-extrusion',source:src,paint:Object.assign({'fill-extrusion-color':['get','color'],'fill-extrusion-height':['get','h'],'fill-extrusion-base':['get','b'],'fill-extrusion-opacity':1},extra)});
+  ext('centro','centro');ext('calle','calle');
+  ext('pileta','pileta');ext('tro','tro');ext('arb','arb',{'fill-extrusion-opacity':.96});ext('cop','cop',{'fill-extrusion-opacity':.96});
+  ext('hl','hl');ext('faro','faro');ext('haz','haz',{'fill-extrusion-opacity':.3});
+  map.getSource('sendero').setData({type:'Feature',geometry:{type:'LineString',coordinates:SENDERO}});
+  const ord=HITOS.filter(h=>h.orden).sort((a,b)=>a.orden-b.orden);
+  map.getSource('ruta').setData({type:'Feature',geometry:{type:'LineString',coordinates:[...ord.map(h=>h.ll),ord[0].ll]}});
+  construirFaro(); flujo(); filtros(); pines(); etiquetas();
+  (function esperar(){map.isSourceLoaded('openmaptiles')&&map.querySourceFeatures('openmaptiles',{sourceLayer:'building'}).length?detallarPlaza():setTimeout(esperar,400)})();
+});
+
+function construirFaro(){
+  const C=FARO,f=[],B='#F4EFE6',R='#C8102E';
+  f.push(poly(C,16,8,1.2,0,'#E7DFD1'));
+  f.push(poly(C,10,8,5,0,B));
+  for(let i=0;i<16;i++){const a=i/16*2*Math.PI,k=mlon(C[1]);f.push(poly([C[0]+Math.cos(a)*9.3*k,C[1]+Math.sin(a)*9.3*M2LAT],.9,4,6.2,5,B))}
+  f.push(poly(C,6,8,9,5,'#EDE6DA'));
+  const bandas=[[9,13,B],[13,16,R],[16,20,B],[20,23,R],[23,27,B],[27,30,R]];
+  bandas.forEach(([b,h,c],i)=>f.push(poly(C,3.4-i*.12,16,h,b,c)));
+  f.push(poly(C,4.4,16,30.8,30,'#2B2F33'));
+  f.push(poly(C,2.4,16,34,30.8,'#FFE7A3'));
+  f.push(poly(C,2.8,16,34.6,34,R));f.push(poly(C,2,16,35.6,34.6,R));f.push(poly(C,1.1,16,36.6,35.6,R));f.push(poly(C,.35,8,38.5,36.6,'#2B2F33'));
+  map.getSource('faro').setData(FC(f));
+  let a=0;const k=mlon(C[1]);
+  (function haz(){a+=.02;const L=55,w=.09,p0=[C[0],C[1]];
+    const p1=[C[0]+Math.cos(a-w)*L*k,C[1]+Math.sin(a-w)*L*M2LAT],p2=[C[0]+Math.cos(a+w)*L*k,C[1]+Math.sin(a+w)*L*M2LAT];
+    map.getSource('haz')&&map.getSource('haz').setData(FC([{type:'Feature',properties:{h:33.2,b:32.4,color:'#FFE7A3'},geometry:{type:'Polygon',coordinates:[[p0,p1,p2,p0]]}}]));
+    requestAnimationFrame(haz)})();
+}
+
+function detallarPlaza(){
+  let pl=null;['park','landcover','landuse'].forEach(sl=>{if(pl)return;try{map.querySourceFeatures('openmaptiles',{sourceLayer:sl}).forEach(f=>polys(f).forEach(p=>{if(!pl&&dentro(PLAZA,p))pl=p}))}catch(e){}});
+  const k=mlon(PLAZA[1]);
+  if(!pl){const dx=60*k,dy=55*M2LAT;pl=[[[PLAZA[0]-dx,PLAZA[1]-dy],[PLAZA[0]+dx,PLAZA[1]-dy],[PLAZA[0]+dx,PLAZA[1]+dy],[PLAZA[0]-dx,PLAZA[1]+dy],[PLAZA[0]-dx,PLAZA[1]-dy]]]}
+  let s=11;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pl[0].forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)});
+  const cx=(x0+x1)/2,cy=(y0+y1)/2,A=[],Cp=[],T=[],pos=[],V=['#4F7F45','#5B8C4E','#46733F','#668F55'];let t=0;
+  while(pos.length<48&&t<4000){t++;const p=[x0+rnd()*(x1-x0),y0+rnd()*(y1-y0)];if(!dentro(p,pl))continue;
+    const mx=(p[0]-cx)/k,my=(p[1]-cy)/M2LAT,r=Math.hypot(mx,my);
+    if(r<20||Math.abs(mx)<4||Math.abs(my)<4||Math.abs(Math.abs(mx)-Math.abs(my))<4.5||Math.abs(r-34)<3)continue;
+    let ok=true;for(let j=0;j<6;j++){const a=j/6*2*Math.PI;if(!dentro([p[0]+Math.cos(a)*5*k,p[1]+Math.sin(a)*5*M2LAT],pl)){ok=false;break}}if(!ok)continue;
+    if(pos.some(o=>dist(o,p)<7.5))continue;pos.push(p);
+    const H=7+rnd()*4,R=2.6+rnd()*1.4,c=V[Math.floor(rnd()*4)];
+    const c2=V[(Math.floor(rnd()*4)+1)%4];A.push(poly(p,R*.72,18,H*.5,2.6,c2));A.push(poly(p,R,20,H*.72,H*.5,c));Cp.push(poly(p,R*.86,20,H*.88,H*.72,c));Cp.push(poly(p,R*.55,18,H*.98,H*.88,c2));Cp.push(poly(p,R*.22,12,H+.3,H*.98,c));T.push(poly(p,.38,8,3,0,'#7A5C3A'));}
+  map.getSource('arb').setData(FC(A));map.getSource('cop').setData(FC(Cp));map.getSource('tro').setData(FC(T));
+  const C=[cx,cy];
+  map.getSource('pileta').setData(FC([poly(C,9,32,.7,0,'#D9D4CB'),poly(C,7.8,32,.75,0,'#7DBAD6'),poly(C,2.2,16,2.2,0,'#E6E1D8'),poly(C,1,12,4.6,2.2,'#F1EDE6'),poly(C,1.6,12,5.4,4.6,'#A9D6EA')]));
+  let bl=[];try{bl=map.querySourceFeatures('openmaptiles',{sourceLayer:'building'})}catch(e){}
+  const hl=[];HITOS.filter(h=>h.alto).forEach(h=>{let b=null;bl.forEach(f=>polys(f).forEach(p=>{if(!b&&dentro(h.ll,p))b=p}));if(b)hl.push({type:'Feature',properties:{id:h.id,h:.35,b:0,color:'#EBDDBE'},geometry:{type:'Polygon',coordinates:b}})});
+  map.getSource('hl').setData(FC(hl));
+  centroRealista(bl,pl);
+}
+
+const RINGS={"gore":[[-71.252166,-29.901594],[-71.252151,-29.90193],[-71.252148,-29.90198],[-71.252022,-29.901977],[-71.252021,-29.901992],[-71.251649,-29.901983],[-71.251648,-29.901955],[-71.251436,-29.901942],[-71.251436,-29.901905],[-71.251442,-29.901774],[-71.251479,-29.901775],[-71.251481,-29.901747],[-71.251487,-29.901624],[-71.25167,-29.901611],[-71.251665,-29.901842],[-71.251778,-29.901843],[-71.251779,-29.901831],[-71.251804,-29.901827],[-71.251845,-29.901828],[-71.251873,-29.901835],[-71.251872,-29.901846],[-71.25201,-29.901848],[-71.252019,-29.901624],[-71.252111,-29.901622],[-71.252111,-29.901594],[-71.252166,-29.901594]],"corte":[[-71.251186,-29.902533],[-71.250892,-29.902549],[-71.250884,-29.902499],[-71.250787,-29.902507],[-71.250777,-29.902423],[-71.250759,-29.902283],[-71.250748,-29.902167],[-71.251135,-29.902177],[-71.251186,-29.902533]],"muni":[[-71.250748,-29.902167],[-71.250547,-29.90216],[-71.250556,-29.902211],[-71.250539,-29.902211],[-71.250563,-29.902475],[-71.250619,-29.902475],[-71.250623,-29.902524],[-71.250787,-29.902507],[-71.250777,-29.902423],[-71.250653,-29.902434],[-71.250638,-29.902292],[-71.250759,-29.902283],[-71.250748,-29.902167]],"arzob":[[-71.25078,-29.902665],[-71.251085,-29.902631],[-71.251102,-29.902795],[-71.250982,-29.902808],[-71.250817,-29.902823],[-71.250825,-29.902893],[-71.251227,-29.902859],[-71.251188,-29.902548],[-71.250895,-29.902577],[-71.250892,-29.902549],[-71.250882,-29.902549],[-71.250844,-29.902555],[-71.250845,-29.902545],[-71.25077,-29.902552],[-71.250774,-29.902597],[-71.25078,-29.902665]],"capilla":[[-71.250914,-29.902694],[-71.250769,-29.902702],[-71.25077,-29.902718],[-71.250776,-29.902795],[-71.250815,-29.902793],[-71.250921,-29.902787],[-71.250914,-29.902694]],"museo":[[-71.253139,-29.903031],[-71.25314,-29.903043],[-71.253144,-29.903121],[-71.253098,-29.903124],[-71.253102,-29.903198],[-71.253109,-29.903288],[-71.253111,-29.9033],[-71.252745,-29.903288],[-71.252722,-29.903059],[-71.253139,-29.903031]],"club":[[-71.251275,-29.90333],[-71.251296,-29.903346],[-71.251334,-29.903672],[-71.251175,-29.903688],[-71.25116,-29.903564],[-71.251153,-29.9035],[-71.251132,-29.903321],[-71.251275,-29.90333]],"santander":[[-71.251963,-29.903348],[-71.251897,-29.903346],[-71.251898,-29.903338],[-71.251798,-29.903336],[-71.251798,-29.903344],[-71.251722,-29.903343],[-71.251722,-29.903359],[-71.251692,-29.903359],[-71.251694,-29.903424],[-71.251718,-29.903425],[-71.251716,-29.903497],[-71.251784,-29.903498],[-71.251783,-29.903452],[-71.251897,-29.903454],[-71.251895,-29.903501],[-71.251959,-29.903503],[-71.251963,-29.903348]],"ggv":[[-71.252483,-29.903488],[-71.252509,-29.903652],[-71.252471,-29.903655],[-71.252467,-29.903742],[-71.252688,-29.903742],[-71.252625,-29.903379],[-71.252509,-29.903369],[-71.252372,-29.903369],[-71.252372,-29.903394],[-71.252375,-29.903484],[-71.252483,-29.903488]],"movistar":[[-71.252082,-29.903365],[-71.252083,-29.903762],[-71.252124,-29.903764],[-71.252127,-29.903834],[-71.252184,-29.903834],[-71.252192,-29.903704],[-71.25236,-29.903709],[-71.252375,-29.903484],[-71.252372,-29.903394],[-71.252194,-29.90339],[-71.252195,-29.903366],[-71.252082,-29.903365]],"mariaelena":[[-71.251066,-29.901523],[-71.251076,-29.901608],[-71.251117,-29.90197],[-71.251118,-29.902021],[-71.251105,-29.902049],[-71.251079,-29.902064],[-71.251037,-29.902064],[-71.250789,-29.902055],[-71.250779,-29.901945],[-71.25096,-29.901932],[-71.250942,-29.901775],[-71.250765,-29.90179],[-71.250756,-29.901695],[-71.250741,-29.901508],[-71.250783,-29.901506],[-71.250785,-29.901537],[-71.250945,-29.901529],[-71.250944,-29.901515],[-71.251066,-29.901523]],"teatro":[[-71.251947,-29.903534],[-71.25196,-29.903534],[-71.251959,-29.903503],[-71.251895,-29.903501],[-71.251897,-29.903454],[-71.251783,-29.903452],[-71.251784,-29.903498],[-71.251716,-29.903497],[-71.251717,-29.90357],[-71.251717,-29.903654],[-71.251753,-29.903654],[-71.251755,-29.903686],[-71.251921,-29.903688],[-71.251921,-29.903659],[-71.251943,-29.903659],[-71.251947,-29.903534]],"hotel":[[-71.253822,-29.902808],[-71.25365,-29.902812],[-71.253649,-29.902798],[-71.253442,-29.90281],[-71.25345,-29.902935],[-71.253626,-29.902934],[-71.253633,-29.903194],[-71.253561,-29.903195],[-71.253561,-29.903141],[-71.253442,-29.903137],[-71.253442,-29.903164],[-71.253222,-29.903164],[-71.253217,-29.903289],[-71.253451,-29.903296],[-71.253451,-29.90331],[-71.253587,-29.903311],[-71.253587,-29.903296],[-71.253787,-29.903294],[-71.253788,-29.903285],[-71.253856,-29.903285],[-71.253855,-29.90327],[-71.25387,-29.903268],[-71.253869,-29.903217],[-71.253932,-29.903216],[-71.253918,-29.902928],[-71.253826,-29.902927],[-71.253822,-29.902808]],"consejo":[[-71.253222,-29.903164],[-71.253178,-29.903163],[-71.253176,-29.903199],[-71.253102,-29.903198],[-71.253109,-29.903288],[-71.253217,-29.903289],[-71.253222,-29.903164]]};
+const cen=r=>{let x=0,y=0;const n=r.length-1;for(let i=0;i<n;i++){x+=r[i][0];y+=r[i][1]}return [x/n,y/n]};
+const CATEDRAL={lon0:-71.25122,lon1:-71.25066,lat0:-29.90316,lat1:-29.90293};
+const MODEL_PTS=[...Object.values(RINGS).map(cen),[-71.25095,-29.90304],[-71.25117,-29.90311],[-71.25075,-29.90300],[-71.25124,-29.90300],[-71.25126,-29.90310],[-71.25120,-29.90295]];
+function edificiosPlaza(){
+  const F=[],f=(ring,b,h,color)=>F.push({type:'Feature',properties:{h,b,color},geometry:{type:'Polygon',coordinates:[ring]}});
+  const bx=(x0,y0,x1,y1,b,h,c)=>f([[x0,y0],[x1,y0],[x1,y1],[x0,y1],[x0,y0]],b,h,c);
+  const shr=(r,k)=>{const c=cen(r);return r.map(([x,y])=>[c[0]+(x-c[0])*k,c[1]+(y-c[1])*k])};
+  const techo=(r,b,c,n=4,alto=2.6)=>{for(let i=1;i<=n;i++)f(shr(r,1-i*.19),b+(i-1)*alto/n,b+i*alto/n,c)};
+  const kx=mlon(-29.9027),ky=M2LAT;
+  const ST={
+    gore:null,
+    corte:['#F4F1EA',12,'teja','#A9473A'],muni:['#EFE7D8',11,'teja','#A8563E'],arzob:['#F6F4EF',12,'plano','#C9C3B8'],
+    museo:['#F4F2EC',9.5,'plano','#CFC9BE'],club:['#E9DCC2',8,'teja','#9E5A47'],santander:['#E7CF9F',12,'plano','#BEB6A8'],
+    teatro:['#C9675A',11,'teja','#A8463A'],ggv:['#EAD7AE',15,'plano','#C4BCAE'],movistar:['#ECE6DA',14,'plano','#C1BAAE'],
+    mariaelena:['#EFE4CF',15,'plano','#C5BEB2'],hotel:['#EFE6D2',16,'plano','#C3BCB0'],consejo:['#F1ECE2',8,'teja','#A65A43'],capilla:['#ECE2CC',9,'teja','#B06A4A']};
+  Object.entries(ST).forEach(([k,st])=>{if(!st)return;const r=RINGS[k],[col,H,tipo,tc]=st;
+    f(r,0,1.1,'#8E8272');f(r,1.1,H,col);f(r,H,H+.35,'#D9D2C4');
+    tipo==='teja'?techo(r,H+.35,tc):f(shr(r,.96),H+.35,H+.8,tc)});
+
+  {const r=RINGS.corte;f(shr(r,1.012),7.2,7.7,'#A3262B');f(shr(r,1.012),3.6,4.0,'#A3262B');f(shr(r,1.006),10.6,11.2,'#A3262B')}
+
+  {const r=RINGS.gore,H=13;f(shr(r,.965),0,5.6,'#B8684C');f(r,5.6,H,'#D9A57E');f(r,5.6,6.2,'#BDAE95');f(r,H,H+.4,'#C98A5E');techo(r,H+.4,'#B5653F',5,3.4);
+    let y0=1e9,xa=1e9,xb=-1e9;r.forEach(([x,y])=>{y0=Math.min(y0,y)});r.forEach(([x,y])=>{if(Math.abs(y-y0)<3*ky){xa=Math.min(xa,x);xb=Math.max(xb,x)}});
+    for(let x=xa+.6*kx;x<xb-.6*kx;x+=4.3*kx){bx(x,y0,x+1.15*kx,y0+1.4*ky,0,5.6,'#BFB29B')}
+    bx(xa,y0-2.4*ky,xb,y0,0,.5,'#BDB3A2');bx(xa,y0-1.2*ky,xb,y0,.5,.9,'#C4BAA9');
+    [[xa+12*kx],[xb-12*kx]].forEach(([x])=>{bx(x,y0-5*ky,x+.25*kx,y0-4.75*ky,0,11,'#E9E9E9');bx(x+.25*kx,y0-5*ky,x+2.6*kx,y0-4.9*ky,9.4,11,'#D52B1E');bx(x+.25*kx,y0-5*ky,x+1.1*kx,y0-4.9*ky,10.2,11,'#0039A6')})}
+
+  {const {lon0,lon1,lat0,lat1}=CATEDRAL,P='#A99A82',P2='#B8AA92',T='#8F9296';
+    bx(lon0,lat0,lon1,lat1,0,1.4,'#8A7E6C');bx(lon0,lat0,lon1,lat1,1.4,13,P);bx(lon0,lat0,lon1,lat1,13,13.6,P2);
+    const w=(lat1-lat0);for(let i=0;i<6;i++){const m=w*(.5-i*.085)/2,c=(lat0+lat1)/2;bx(lon0+2.5*kx,c-m,lon1,c+m,13.6+i*.9,14.5+i*.9,T)}
+    bx(lon0,lat0+8*ky,lon0+3*kx,lat1,13.6,18,P2);
+    for(let x=lon0+6*kx;x<lon1-3*kx;x+=6*kx){bx(x,lat0-.5*ky,x+1.2*kx,lat0,0,12,P2);bx(x,lat1,x+1.2*kx,lat1+.5*ky,0,12,P2)}
+    const tx0=lon0-1*kx,ty0=lat0,tx1=tx0+8*kx,ty1=lat0+8*ky,ins=(a,d)=>[tx0+d*kx,ty0+d*ky,tx1-d*kx,ty1-d*ky,a];
+    bx(tx0,ty0,tx1,ty1,0,17,P);let q=ins(0,-.4);bx(q[0],q[1],q[2],q[3],17,18,P2);
+    q=ins(0,.9);bx(q[0],q[1],q[2],q[3],18,26,P);q=ins(0,.5);bx(q[0],q[1],q[2],q[3],26,26.8,P2);
+    q=ins(0,1.6);bx(q[0],q[1],q[2],q[3],26.8,32,'#6E6558');q=ins(0,1.25);bx(q[0],q[1],q[2],q[3],27.2,31.6,P);
+    q=ins(0,1.1);bx(q[0],q[1],q[2],q[3],32,32.7,P2);q=ins(0,2.5);bx(q[0],q[1],q[2],q[3],32.7,35.5,P);
+    q=ins(0,3.4);bx(q[0],q[1],q[2],q[3],35.5,37.2,P2);q=ins(0,3.85);bx(q[0],q[1],q[2],q[3],37.2,39,'#5F5B55');
+    bx(tx0-.05*kx,ty0+2.6*ky,tx0+.05*kx,ty0+5.4*ky,21,23.8,'#F2EFE6')}
+
+  {const g=[PLAZA[0]-17*kx,PLAZA[1]+21*ky];F.push(poly(g,4.6,16,.6,0,'#CFC6B5'),poly(g,4.2,16,3.4,.6,'#F3EFE6'),poly(g,3.6,16,3.3,.7,'#C9BFAE'),poly(g,4.9,16,3.9,3.4,'#E9E3D6'),poly(g,4.4,16,4.6,3.9,'#8E5B44'),poly(g,2.6,16,5.3,4.6,'#8E5B44'),poly(g,.9,10,6,5.3,'#8E5B44'))}
+  return F}
+
+function centroRealista(bl,pl){
+  const FACH=['#F1E9D8','#EFE3C8','#E9D5AE','#F5F1E8','#E3CBA3','#DCC7A6','#EDE0CB','#D7B98F'],TEJA=['#9E5A47','#A8624C','#8F5040','#B0705A'],LOSA=['#C9C1B4','#BDB4A6','#D3CCC0'];
+  const hsh=str=>{let h=7;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return Math.abs(h)};
+  const enCentro=([x,y])=>x>CENTRO_BB[0]&&x<CENTRO_BB[2]&&y>CENTRO_BB[1]&&y<CENTRO_BB[3];
+  const encoge=(ring,f)=>{const n=ring.length-1;let cx=0,cy=0;for(let i=0;i<n;i++){cx+=ring[i][0];cy+=ring[i][1]}cx/=n;cy/=n;return ring.map(([x,y])=>[cx+(x-cx)*f,cy+(y-cy)*f])};
+  const vistos=new Set(),F=[],feat=(ring,h,b,color)=>({type:'Feature',properties:{h,b,color},geometry:{type:'Polygon',coordinates:[ring]}});
+  const hitosPoly=[];HITOS.filter(h=>h.alto).forEach(h=>hitosPoly.push(h.ll));
+  bl.forEach(f=>polys(f).forEach(p=>{const ring=p[0];if(!ring||ring.length<4||!enCentro(ring[0]))return;
+    const key=ring.slice(0,3).map(c=>c[0].toFixed(6)+','+c[1].toFixed(6)).join('|');if(vistos.has(key))return;vistos.add(key);
+    if(hitosPoly.some(ll=>dentro(ll,p))||MODEL_PTS.some(ll=>dentro(ll,p)))return;
+    const H=Math.max(4,+(f.properties.render_height||6)),B=+(f.properties.render_min_height||0),k=hsh(key);
+    const col=FACH[k%FACH.length];
+    F.push(feat(encoge(ring,1.004),Math.min(1.1,H),B,'#8E7F6E'));
+    F.push(feat(ring,H,B+1.1,col));
+    F.push(feat(ring,H+.25,H,'#CFC3AE'));
+    let area=0;for(let i=1;i<ring.length;i++){const a=ring[i-1],c=ring[i];area+=(a[0]*c[1]-c[0]*a[1])}area=Math.abs(area/2)/(mlon(ring[0][1])*M2LAT);
+    if(H>13||area>450){F.push(feat(encoge(ring,.97),H+.6,H+.25,LOSA[k%LOSA.length]));return}
+    {const t=TEJA[k%TEJA.length];
+      F.push(feat(encoge(ring,.9),H+.9,H+.25,t));F.push(feat(encoge(ring,.72),H+1.6,H+.9,t));F.push(feat(encoge(ring,.48),H+2.2,H+1.6,t));F.push(feat(encoge(ring,.22),H+2.6,H+2.2,t))}
+  }));
+  F.push(...edificiosPlaza());
+  map.getSource('centro').setData(FC(F));
+
+  const k=mlon(PLAZA[1]),ring=pl[0],C=[];let per=0;for(let i=1;i<ring.length;i++)per+=dist(ring[i-1],ring[i]);
+  const cx=ring.slice(0,-1).reduce((a,c)=>a+c[0],0)/(ring.length-1),cy=ring.slice(0,-1).reduce((a,c)=>a+c[1],0)/(ring.length-1);
+  const enBorde=t=>{let m=t*per;for(let i=1;i<ring.length;i++){const d=dist(ring[i-1],ring[i]);if(m<=d){const f=m/d,a=ring[i-1],b=ring[i];const q=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];return [cx+(q[0]-cx)*.95,cy+(q[1]-cy)*.95]}m-=d}return ring[0]};
+  const nF=Math.round(per/14);for(let i=0;i<nF;i++){const q=enBorde(i/nF);
+    C.push(poly(q,.16,6,4.2,0,'#1E2226'),poly(q,.38,8,4.6,4.2,'#2A2F35'),poly(q,.3,8,5.1,4.6,'#FFE6A6'),poly(q,.42,8,5.3,5.1,'#1E2226'))}
+  [[.06],[.19],[.31],[.44],[.56],[.69],[.81],[.94]].forEach(([t])=>{const q=enBorde(t),r=[cx+(q[0]-cx)*.82,cy+(q[1]-cy)*.82];
+    C.push(poly(r,.38,8,10.5,0,'#8B6B47'));
+    for(let j=0;j<7;j++){const a=j/7*2*Math.PI,ex=[r[0]+Math.cos(a)*2.6*k,r[1]+Math.sin(a)*2.6*M2LAT];
+      C.push({type:'Feature',properties:{h:10.9,b:10.2,color:j%2?'#4E8A3E':'#5E9B48'},geometry:{type:'Polygon',coordinates:[[[r[0]+Math.cos(a+.25)*.35*k,r[1]+Math.sin(a+.25)*.35*M2LAT],ex,[r[0]+Math.cos(a-.25)*.35*k,r[1]+Math.sin(a-.25)*.35*M2LAT],[r[0]+Math.cos(a+.25)*.35*k,r[1]+Math.sin(a+.25)*.35*M2LAT]]]}})}
+    C.push(poly(r,.7,10,11.2,10.4,'#6BA653'))});
+
+  [[-71.252201,-29.903115],[-71.252133,-29.902031],[-71.251566,-29.902027],[-71.251694,-29.902318]].forEach(q=>{
+    C.push(poly(q,1.25,4,.5,0,'#A8A091'),poly(q,.95,4,2.1,.5,'#C4BCAD'),poly(q,1.05,4,2.3,2.1,'#B3AB9C'),poly(q,.42,10,3.6,2.3,'#4B5148'),poly(q,.26,10,4.15,3.6,'#555B52'))});
+  map.getSource('calle').setData(FC(C));
+}
+function resaltar(id){map.getLayer('hl')&&map.setPaintProperty('hl','fill-extrusion-color',['case',['==',['get','id'],id||'_'],'#D4A24C','#EBDDBE'])}
+function flujo(){let s=42;const r=()=>(s=(s*16807)%2147483647)/2147483647,P=[];
+  [[-71.2515,-29.9037,1],[-71.25,-29.9036,.9],[-71.252,-29.9018,.7],[-71.25195,-29.90272,1],[-71.2531,-29.9026,.45],[-71.2504,-29.9026,.6],[-71.2736,-29.9075,1],[-71.2738,-29.9065,.8]].forEach(([x,y,w])=>{for(let i=0;i<150*w;i++)P.push({type:'Feature',properties:{w:r()},geometry:{type:'Point',coordinates:[x+(r()-.5)*.0011,y+(r()-.5)*.0007]}})});
+  map.getSource('flujo').setData(FC(P))}
+function setFlujo(v){flujoOn=v;map.getLayer('flujo')&&map.setLayoutProperty('flujo','visibility',v?'visible':'none');$('bFlujo')&&$('bFlujo').classList.toggle('chip-btn--on',v)}
+
+const visibles=()=>LOC.filter(l=>!l.vac&&(filtro==='todos'||l.cat===filtro)&&(!q||l.n.toLowerCase().includes(q)));
+function filtros(){const F=$('filtros');F.innerHTML='';
+  [['todos',{n:'Todos',c:'#6B7178'}],...Object.entries(CAT)].forEach(([k,v])=>{const n=k==='todos'?LOC.filter(l=>!l.vac).length:LOC.filter(l=>!l.vac&&l.cat===k).length;
+    const b=document.createElement('button');b.className='filtro'+(filtro===k?' filtro--on':'');b.style.setProperty('--c',v.c);
+    b.innerHTML=`<i class="dot"></i>${v.n}<small>${n}</small>`;b.onclick=()=>{filtro=k;filtros();pines();if(vista==='lista')lista()};F.appendChild(b)})}
+$('q').oninput=e=>{q=e.target.value.toLowerCase();pines()};
+function pines(){mk.forEach(m=>m.remove());mk=[];const vis=visibles();
+  LOC.forEach(l=>{const cam=vista==='camara';if(l.z!==zonaAct)return;if(!cam&&!vis.includes(l))return;if(cam&&!l.vac&&!vis.includes(l))return;
+    const c=CAT[l.cat],d=document.createElement('div');
+    d.className='pin'+(l.vac?' pin--gris':'')+(selId===l.id?' pin--sel':'');d.style.setProperty('--pin',c.c);
+    d.innerHTML=`<span class="pin__icon"><i class="ph-fill ${l.vac?'ph-storefront':c.i}"></i></span>`+(l.cup&&!l.vac?'<span class="pin__sello"><i class="ph-fill ph-ticket"></i></span>':'');
+    d.onclick=e=>{e.stopPropagation();abrir(l.id)};
+    const w=document.createElement('div');w.className='pin-wrap';w.appendChild(d);
+    mk.push(new maplibregl.Marker({element:w,anchor:'bottom'}).setLngLat(l.ll).addTo(map))})}
+function etiquetas(){etqs.forEach(m=>m.remove());etqs=[];
+  const all=[...HITOS.filter(h=>h.z===zonaAct).map(h=>({ll:h.ll,n:h.n,ic:h.ic,on:()=>abrirHito(h.id),num:guia&&guia.tipo==='plaza'&&h.orden?h.orden:null})),
+    ...(zonaAct!=='cerro'?[]:[{ll:SENDERO[0],n:'Acceso sendero',ic:'ph-sign-in',on:()=>abrirCerro(),verde:1},
+    {ll:SENDERO[Math.floor(SENDERO.length*.62)],n:'Mirador a la bahía',ic:'ph-binoculars',on:()=>abrirCerro(),verde:1},
+    {ll:CUMBRE,n:'Cumbre Cerro Grande',ic:'ph-flag-banner',on:()=>abrirCerro(),verde:1}])];
+  all.forEach(e=>{const d=document.createElement('div');d.className='etq';
+    d.innerHTML=`<i class="ph-fill ${e.ic}" style="${e.verde?'background:#16A34A':''}"></i>${e.n}`+(e.num?`<span class="n">${e.num}</span>`:'');
+    d.onclick=ev=>{ev.stopPropagation();e.on()};etqs.push(new maplibregl.Marker({element:d,anchor:'bottom'}).setLngLat(e.ll).addTo(map))})}
+
+const ZONAS={plaza:{center:PLAZA,zoom:17.6,pitch:60,bearing:-25},faro:{center:[-71.2741,-29.9062],zoom:17.3,pitch:66,bearing:20},cerro:{center:[-71.2205,-29.9435],zoom:14.6,pitch:70,bearing:-35}};
+function zona(z){parar();cerrar();zonaAct=z;pines();etiquetas();if(sensOn)setSensores(true);document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('chip-btn--on',b.dataset.z===z));
+  map.flyTo(Object.assign({duration:2600,essential:true},ZONAS[z]));
+  if(z==='faro')setTimeout(()=>abrirHito('faro'),1800);if(z==='cerro')setTimeout(abrirCerro,2000)}
+function ir(v){vista=v;$('panos').hidden=v!=='panoramas';if(v==='panoramas')panoramas();document.querySelectorAll('.rail__item[data-v]').forEach(b=>b.classList.toggle('rail__item--on',b.dataset.v===v));
+  $('home').hidden=v!=='inicio';$('flot').hidden=v==='camara';
+  if(v==='mapa')cerrar();if(v==='lista')lista();if(v==='camara'){camara();setFlujo(true)}else if(flujoOn&&v!=='mapa')setFlujo(false);
+  pines();if(v!=='inicio')setTimeout(()=>map.resize(),50)}
+
+const SENS=[{z:'plaza',ll:[-71.25195,-29.90272],n:'Plaza de Armas',u:'personas/h',v:420,ic:'ph-users-three'},
+ {z:'plaza',ll:[-71.2512,-29.9034],n:'Cordovez con Los Carrera',u:'personas/h',v:260,ic:'ph-users-three'},
+ {z:'plaza',ll:[-71.2503,-29.9048],n:'Balmaceda',u:'personas/h',v:190,ic:'ph-users-three'},
+ {z:'plaza',ll:[-71.2528,-29.9028],n:'Calidad del aire',u:'ICA · bueno',v:32,ic:'ph-wind'},
+ {z:'faro',ll:[-71.2747,-29.9052],n:'Oleaje en el Faro',u:'m de ola',v:1.6,dec:1,ic:'ph-waves'},
+ {z:'faro',ll:[-71.2733,-29.9072],n:'Av. del Mar',u:'personas/h',v:610,ic:'ph-users-three'},
+ {z:'cerro',ll:SENDERO[0],n:'Acceso Cerro Grande',u:'excursionistas hoy',v:84,ic:'ph-person-simple-hike'}];
+let sensOn=false,sensMk=[],sensT=null;
+function setSensores(on){sensOn=on;$('bSens').classList.toggle('chip-btn--on',on);sensMk.forEach(m=>m.remove());sensMk=[];clearInterval(sensT);if(!on)return;
+  const fmt=x=>x.dec?x.v.toFixed(1).replace('.',','):Math.round(x.v).toLocaleString('es-CL');
+  SENS.filter(x=>x.z===zonaAct).forEach(x=>{const d=document.createElement('div');d.className='sens';d.innerHTML=`<i class="ph-fill ${x.ic}"></i><span><b>${fmt(x)}</b> ${x.u}<small>${x.n} · en vivo</small></span>`;x.el=d;
+    sensMk.push(new maplibregl.Marker({element:d,anchor:'left'}).setLngLat(x.ll).addTo(map))});
+  sensT=setInterval(()=>SENS.filter(x=>x.el&&x.z===zonaAct).forEach(x=>{x.v=Math.max(x.dec?0.4:5,x.v*(1+(Math.random()-.5)*.08));x.el.querySelector('b').textContent=fmt(x)}),1800);
+  toast('<i class="ph-fill ph-broadcast"></i>Simulación: así se verían sensores IoT en el gemelo digital')}
+
+const BUS_RUTA=[[-71.246438, -29.906523], [-71.246787, -29.906472], [-71.247, -29.906439], [-71.247191, -29.906408], [-71.247416, -29.906381], [-71.247505, -29.906373], [-71.248549, -29.906175], [-71.248741, -29.906138], [-71.249668, -29.905951], [-71.249988, -29.905886], [-71.250169, -29.905833], [-71.250236, -29.9058], [-71.250359, -29.90575], [-71.250487, -29.905721], [-71.250613, -29.905712], [-71.251678, -29.905721], [-71.252851, -29.905707], [-71.254273, -29.905691], [-71.254406, -29.905688], [-71.255621, -29.905676], [-71.255682, -29.905675], [-71.256086, -29.905655], [-71.25622, -29.90564], [-71.256447, -29.905633], [-71.256558, -29.905632], [-71.256622, -29.905632], [-71.256683, -29.905631], [-71.257024, -29.905624], [-71.257152, -29.905622], [-71.257271, -29.905622], [-71.257341, -29.905621], [-71.25739, -29.905621], [-71.257591, -29.905619], [-71.257991, -29.905615], [-71.258182, -29.905613], [-71.258677, -29.905608], [-71.258712, -29.905607], [-71.258792, -29.905606], [-71.258929, -29.905605], [-71.25897, -29.905605], [-71.259612, -29.905598], [-71.259661, -29.905597], [-71.259736, -29.905597], [-71.259791, -29.905596], [-71.259849, -29.905596], [-71.25992, -29.905595], [-71.26118, -29.905582], [-71.261335, -29.90558], [-71.261458, -29.905579], [-71.26248, -29.905568], [-71.262639, -29.905567], [-71.262726, -29.905566], [-71.262971, -29.905563], [-71.263597, -29.905557], [-71.263745, -29.905555], [-71.263811, -29.905555], [-71.264667, -29.905546], [-71.264832, -29.905544], [-71.264923, -29.905543], [-71.265806, -29.905534], [-71.265942, -29.905533], [-71.266066, -29.905532], [-71.266267, -29.90553], [-71.266894, -29.905523], [-71.267003, -29.905522], [-71.267138, -29.905521], [-71.267955, -29.905512], [-71.268065, -29.905511], [-71.268221, -29.905509], [-71.269059, -29.905499], [-71.269145, -29.905497], [-71.269195, -29.905497], [-71.269713, -29.905492], [-71.270111, -29.905489], [-71.270194, -29.905488], [-71.270358, -29.905486], [-71.270841, -29.905479], [-71.271106, -29.905475], [-71.271274, -29.905472], [-71.271342, -29.905472], [-71.271678, -29.905467], [-71.27194, -29.905461], [-71.271956, -29.905461], [-71.272103, -29.905461], [-71.272183, -29.90546], [-71.27234, -29.905459], [-71.272437, -29.905457], [-71.273651, -29.905444], [-71.273699, -29.905443], [-71.273747, -29.905449], [-71.273796, -29.905466], [-71.273819, -29.905498], [-71.273818, -29.905566], [-71.273816, -29.905689], [-71.27425, -29.9056]];
+const VUELTA_PLAZA=[[-71.25119,-29.90211],[-71.25192,-29.90213],[-71.25255,-29.90216],[-71.25262,-29.9028],[-71.2527,-29.90334],[-71.25203,-29.90332],[-71.25136,-29.90329],[-71.25128,-29.90275],[-71.25119,-29.90211]];
+const PARADAS=[{n:'Centro · Balmaceda',i:0},{n:'Av. Francisco de Aguirre',i:44},{n:'Faro Monumental',i:BUS_RUTA.length-1}];
+function trazado(pts){const seg=[];let L=0;for(let i=1;i<pts.length;i++){const d=dist(pts[i-1],pts[i]);seg.push(d);L+=d}
+  return {L,pos(t){let m=Math.min(Math.max(t,0),1)*L;for(let i=0;i<seg.length;i++){if(m<=seg[i]){const f=seg[i]?m/seg[i]:0,a=pts[i],c=pts[i+1];return {ll:[a[0]+(c[0]-a[0])*f,a[1]+(c[1]-a[1])*f],a,b:c}}m-=seg[i]}const n=pts.length;return {ll:pts[n-1],a:pts[n-2],b:pts[n-1]}}}}
+const T_AV=trazado(BUS_RUTA),T_PZ=trazado(VUELTA_PLAZA);
+
+function caja(c,ux,uy,l0,l1,w,base,h,col,id){const k=mlon(c[1]),px=-uy,py=ux,P=(l,q)=>[c[0]+(ux*l+px*q)*k,c[1]+(uy*l+py*q)*M2LAT];
+  return {type:'Feature',properties:{col,base,h,id},geometry:{type:'Polygon',coordinates:[[P(l0,-w/2),P(l1,-w/2),P(l1,w/2),P(l0,w/2),P(l0,-w/2)]]}}}
+function modeloBus(ll,ux,uy,e,id){const L=12*e,W=2.55*e,z=x=>x*e,f=[];
+  f.push(caja(ll,ux,uy,-L*.36,-L*.24,W*1.02,0,z(.75),'#16181b',id),caja(ll,ux,uy,L*.26,L*.38,W*1.02,0,z(.75),'#16181b',id));
+  f.push(caja(ll,ux,uy,-L/2,L/2,W,z(.32),z(1.2),'#F2F2F0',id));
+  f.push(caja(ll,ux,uy,-L/2,L/2,W,z(1.2),z(1.5),'#D52B1E',id));
+  f.push(caja(ll,ux,uy,-L/2+.25*e,L/2-.05*e,W*.985,z(1.5),z(2.55),'#20262d',id));
+  f.push(caja(ll,ux,uy,L/2-.6*e,L/2,W*.99,z(.9),z(2.6),'#2b333c',id));
+  for(let i=0;i<6;i++){const x=-L/2+1.1*e+i*(L-2.3*e)/5;f.push(caja(ll,ux,uy,x-.13*e,x+.13*e,W*.995,z(1.5),z(2.55),'#D52B1E',id))}
+  f.push(caja(ll,ux,uy,-L/2,L/2,W,z(2.55),z(3.05),'#D52B1E',id));
+  f.push(caja(ll,ux,uy,-L*.18,L*.22,W*.75,z(3.05),z(3.45),'#B01426',id));
+  f.push(caja(ll,ux,uy,L/2-.08*e,L/2+.02*e,W*.7,z(.55),z(.75),'#FFE08A',id));
+  return f}
+function rumbo(a,b){const ux=(b[0]-a[0])/mlon(a[1]),uy=(b[1]-a[1])/M2LAT,n=Math.hypot(ux,uy)||1;return [ux/n,uy/n]}
+const bp={id:'R-101',t:0,v:1,ocup:54,bat:88,pz:true};
+const BUSES=[{id:'R-114',t:0.05,v:1,ocup:62,bat:81},{id:'R-127',t:0.62,v:-1,ocup:38,bat:67}];
+let busOn=false,busTags=[],paradaMk=[];
+function busETA(b){if(b.pz)return 2;const m=Math.abs((b.v>0?1:0)-b.t)*T_AV.L;return Math.max(1,Math.round(m/350))}
+function buses3dIniciar(){
+  map.addSource('buses3d',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'buses3d',type:'fill-extrusion',source:'buses3d',paint:{'fill-extrusion-color':['get','col'],'fill-extrusion-base':['get','base'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':1,'fill-extrusion-vertical-gradient':true}});
+  map.on('click','buses3d',e=>{const id=e.features[0].properties.id;fichaBus(id===bp.id?bp:BUSES.find(x=>x.id===id))});
+  map.on('mouseenter','buses3d',()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave','buses3d',()=>map.getCanvas().style.cursor='');
+  let last=performance.now();
+  (function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const F=[];
+    bp.t=(bp.t+dt*0.022)%1;if(zonaAct==='plaza'){const p=T_PZ.pos(bp.t),[ux,uy]=rumbo(p.a,p.b);F.push(...modeloBus(p.ll,ux,uy,1.35,bp.id))}
+    if(busOn){const e=Math.min(9,Math.max(1.3,Math.pow(2,17.4-map.getZoom())));BUSES.forEach(b=>{b.t+=b.v*dt*0.012;if(b.t>1){b.t=1;b.v=-1}if(b.t<0){b.t=0;b.v=1}
+      const p=T_AV.pos(b.t);let [ux,uy]=rumbo(p.a,p.b);if(b.v<0){ux=-ux;uy=-uy}F.push(...modeloBus(p.ll,ux,uy,e,b.id));if(b.tag)b.tag.setLngLat(p.ll)})}
+    map.getSource('buses3d').setData({type:'FeatureCollection',features:F});requestAnimationFrame(loop)})(last)}
+if(map.loaded())buses3dIniciar();else map.on('load',buses3dIniciar);
+function setBus(on){busOn=on;$('bBus').classList.toggle('chip-btn--on',on);busTags.forEach(m=>m.remove());paradaMk.forEach(m=>m.remove());busTags=[];paradaMk=[];BUSES.forEach(b=>b.tag=null);
+  if(map.getLayer('bus-linea')){map.removeLayer('bus-linea');map.removeLayer('bus-borde');map.removeSource('bus')}
+  if(!on)return;
+  map.addSource('bus',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:BUS_RUTA}}});
+  map.addLayer({id:'bus-borde',type:'line',source:'bus',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':9,'line-opacity':.9}},'buses3d');
+  map.addLayer({id:'bus-linea',type:'line',source:'bus',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#D52B1E','line-width':4}},'buses3d');
+  PARADAS.forEach(p=>{const d=document.createElement('div');d.className='parada';d.innerHTML=`<i class="ph-fill ph-bus"></i>${p.n}`;paradaMk.push(new maplibregl.Marker({element:d,anchor:'bottom',offset:[0,-4]}).setLngLat(BUS_RUTA[p.i]).addTo(map))});
+  BUSES.forEach(b=>{const d=document.createElement('div');d.className='bus-tag';d.textContent=b.id;d.onclick=e=>{e.stopPropagation();fichaBus(b)};b.tag=new maplibregl.Marker({element:d,anchor:'bottom',offset:[0,-26]}).setLngLat(T_AV.pos(b.t).ll).addTo(map);busTags.push(b.tag)});
+  map.fitBounds([[-71.2745,-29.9075],[-71.2455,-29.9030]],{padding:{top:120,bottom:120,left:360,right:60},pitch:55,bearing:-8,duration:2200});
+  toast('<i class="ph-fill ph-bus"></i>Simulación: recorrido de ejemplo de los buses eléctricos Red')}
+function fichaBus(b){const sig=b.pz?'Paradero Plaza de Armas':(b.v>0?'Faro Monumental':'Centro · Balmaceda');
+  ficha(cab('ph-bus','Bus Red · eléctrico','En vivo')+`<div class="ficha__body"><div class="foto" style="--foto:linear-gradient(135deg,#D52B1E,#7E0A1C);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 22px;text-align:left">
+     <div style="font-size:.75rem;font-weight:800;letter-spacing:.14em;opacity:.85">BUS ELÉCTRICO · 12 M</div><div style="font-size:2.6rem;font-weight:800;line-height:1.05">${b.id}</div><div style="font-size:.85rem;font-weight:600;opacity:.9">${b.pz?'Vuelta a la Plaza de Armas':'Centro ↔ Faro por Av. Francisco de Aguirre'}</div></div>
+   <div class="det"><h3>Llega en ${busETA(b)} min</h3><p class="texto">Próximo paradero: <b>${sig}</b>. Recorrido de ejemplo; en la versión real la posición viene del GPS de cada bus.</p>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+    <div class="cupon" style="border-style:solid"><i class="ph-fill ph-users-three"></i><div><b>${b.ocup}%</b><small>ocupación</small></div></div>
+    <div class="cupon" style="border-style:solid;border-color:#16A34A"><i class="ph-fill ph-battery-high" style="color:#16A34A"></i><div><b style="color:#15803D">${b.bat}%</b><small>batería</small></div></div></div>
+   <div class="acc"><button class="btn btn--pri" onclick="toast('<i class=&quot;ph-fill ph-bell-ringing&quot;></i>Te avisamos cuando el bus esté a 2 min')"><i class="ph-bold ph-bell"></i>Avísame cuando llegue</button></div></div></div>`,'#D52B1E')}
+
+const PLANES=[
+ {t:'Ruta patrimonial',lugar:'Plaza de Armas',cuando:'Sáb y dom 11:00',sello:'+1 timbre',img:'foto-plaza.jpg',k:['finde','gratis','cultura','sinauto'],go:()=>zona('plaza')},
+ {t:'Atardecer en el Faro',lugar:'Avenida del Mar',cuando:'Hoy 20:15',sello:'Gratis',img:'foto-faro.jpg',pos:'78% center',k:['hoy','gratis','naturaleza','sinauto'],go:()=>zona('faro')},
+ {t:'Completo en Oriente',lugar:'Av. Balmaceda',cuando:'Todos los días',sello:'15% cupón',img:'oriente-completo.jpg',k:['hoy','comer'],go:()=>abrir(1)},
+ {t:'Cerro Grande',lugar:'Sendero de 4,5 km',cuando:'Dom 7:30',sello:'Gratis',img:'foto-cerro.jpg',k:['finde','gratis','naturaleza'],go:()=>zona('cerro')},
+ {t:'Catedral de La Serena',lugar:'Los Carrera · centro',cuando:'Todos los días',sello:'+1 timbre',img:'foto-catedral.jpg',k:['hoy','gratis','cultura','sinauto'],go:()=>abrirHito('catedral')},
+ {t:'Museo González Videla',lugar:'Matta 495',cuando:'Mar a dom',sello:'Gratis',img:'foto-museo.jpg',k:['hoy','gratis','cultura','sinauto'],go:()=>abrirHito('museo')},
+ {t:'Teatro Centenario',lugar:'Gregorio Cordovez 391',cuando:'Vie y sáb 20:00',sello:'Cartelera',img:'foto-teatro.jpg',k:['finde','cultura','noche'],go:()=>abrir(9)},
+ {t:'Al Faro en bus eléctrico',lugar:'Bus Red · Centro → Faro',cuando:'Cada 10 min',sello:'Sin auto',img:'foto-faro.jpg',pos:'35% center',k:['hoy','sinauto'],go:()=>setBus(true)}];
+const PFILTROS=[['todos','Todos'],['hoy','Hoy'],['finde','Fin de semana'],['gratis','Gratis'],['naturaleza','Naturaleza'],['cultura','Cultura'],['comer','Comer'],['noche','Noche'],['sinauto','Sin auto']];
+let pf='todos',pq='';const pfav=new Set();
+function panoramas(){
+  $('pchips').innerHTML=PFILTROS.map(([k,n])=>`<button class="pchip${pf===k?' pchip--on':''}" onclick="pf='${k}';panoramas()">${n}</button>`).join('');
+  const q=pq.toLowerCase(),arr=PLANES.map((p,i)=>({...p,i})).filter(p=>(pf==='todos'||p.k.includes(pf))&&(!q||(p.t+' '+p.lugar+' '+p.k.join(' ')).toLowerCase().includes(q)));
+  $('panosSub').textContent=`${arr.length} planes · hoy y este fin de semana`;
+  $('pgrid').innerHTML=arr.length?arr.map(p=>`<article class="postal" onclick="irPlan(${p.i})">
+     <div class="postal__foto" style="background-image:url(${p.img});background-position:${p.pos||'center'}"><button class="postal__fav" onclick="event.stopPropagation();favPlan(${p.i},this)"><i class="ph${pfav.has(p.i)?'-fill':''} ph-heart"></i></button></div>
+     <h3>${p.t}</h3><p>${p.cuando} · ${p.lugar}</p><em>${p.sello}</em></article>`).join('')
+    :`<div class="panos__vacio">No encontramos planes con "${pq}". Prueba con otra palabra.</div>`}
+$('pq').oninput=e=>{pq=e.target.value;panoramas()};
+function favPlan(i,b){pfav.has(i)?pfav.delete(i):pfav.add(i);b.innerHTML=`<i class="ph${pfav.has(i)?'-fill':''} ph-heart"></i>`;if(pfav.has(i))toast('<i class="ph-fill ph-heart"></i>Guardado en tus planes')}
+function irPlan(i){ir('mapa');setTimeout(PLANES[i].go,250)}
+
+function ficha(html,color){const F=$('ficha');F.style.setProperty('--strip',color);F.innerHTML=html;F.classList.add('ficha--open')}
+function cerrar(){$('ficha').classList.remove('ficha--open');if(selId!==null){selId=null;pines()}resaltar(null)}
+const cab=(ic,t,r,color)=>`<div class="strip"><span class="strip__l"><i class="ph-fill ${ic}"></i>${t}</span><span class="strip__r">${r||''}<button class="x" onclick="cerrar()"><i class="ph-bold ph-x"></i></button></span></div>`;
+function abrir(id){const l=LOC.find(x=>x.id===id);if(l.z!==zonaAct){zonaAct=l.z;document.querySelectorAll('[data-z]').forEach(b=>b.classList.toggle('chip-btn--on',b.dataset.z===l.z));etiquetas()}if(vista==='camara'){camara(l);return}
+  selId=id;pines();resaltar(null);const c=CAT[l.cat],rv=RES[id%2];
+  map.flyTo({center:l.ll,zoom:18.4,pitch:64,bearing:map.getBearing()+15,duration:1500,padding:{right:400}});
+  ficha(cab(c.i,c.n,l.h.split('·')[0])+`<div class="ficha__body"><div class="foto" style="--foto:${l.foto?`url(${l.foto}) center 60%/cover`:`linear-gradient(135deg,${c.c},#1F2328)`}">${l.logo?`<img src="${l.logo}" alt="${l.n}" style="position:absolute;left:12px;top:10px;width:64px;height:64px;border-radius:50%;box-shadow:0 4px 10px rgba(0,0,0,.4)">`:`<i class="ph-duotone ${c.i}"></i>`}
+   <span class="badge"><i class="ph-fill ph-clock" style="color:#16A34A"></i>${l.h}</span>${l.socio?`<span class="badge badge--r"><i class="ph-fill ph-seal-check"></i>Socio Cámara</span>`:''}</div>
+   <div class="det"><h3>${l.n}</h3>${l.sub?`<p style="margin:-2px 0 6px;color:#6B7178;font-size:.85rem">${l.sub}</p>`:''}<div class="meta"><span><i class="ph ph-tag"></i>${c.n}</span><span><i class="ph ph-currency-circle-dollar"></i>${l.p}</span><span><i class="ph ph-map-pin"></i>${l.dir||(l.z==='faro'?'Avenida del Mar':l.z==='cerro'?'Cerro Grande':'Centro histórico')}</span></div>
+   ${l.r?`<div class="nota"><b>${nota(l.r)}</b><div><span class="estr">${est(Math.round(l.r))}</span><small>${l.nr} reseñas de visitantes</small></div></div>`:''}
+   ${l.cup?`<div class="cupon"><i class="ph-fill ph-ticket"></i><div><b>${l.cup}</b><small>Cupón Vice · válido hoy</small></div><button class="btn btn--pri btn--sm" onclick="canjear(this)">Canjear</button></div>`:''}
+   ${l.ev?`<div class="cupon" style="border-color:#0F9D8A"><i class="ph-fill ph-calendar-star" style="color:#0F9D8A"></i><div><b style="color:#0B7566">${l.ev}</b><small>${l.h}</small></div><button class="btn btn--pri btn--sm" style="background:#0F9D8A" onclick="this.innerHTML='Agendado';toast('<i class=&quot;ph-fill ph-bell-ringing&quot;></i>Te avisamos 1 hora antes')">Me interesa</button></div>`:''}
+   ${l.r?`<div class="sec">Reseñas</div>`+rv.map(r=>`<div class="resena"><div><span class="av" style="background:${r.c}">${r.a}</span>${r.u}<em>${est(r.s)}</em></div><p>"${r.t}"</p></div>`).join(''):''}
+   <div class="escribe"><i class="ph-fill ph-pencil-simple-line"></i>Deja tu reseña y suma un timbre a tu Pasaporte Serenense</div>
+   <div class="acc"><a class="btn btn--pri" target="_blank" href="${ruta(l.ll)}"><i class="ph-bold ph-navigation-arrow"></i>Cómo llegar</a>
+    <button class="btn btn--wsp" onclick="toast('<i class=&quot;ph-fill ph-whatsapp-logo&quot;></i>En la versión real abre el WhatsApp del local')"><i class="ph-fill ph-whatsapp-logo"></i>WhatsApp</button>
+    <a class="btn btn--ghost" target="_blank" href="${sv(l.ll)}"><i class="ph-bold ph-globe-hemisphere-west"></i>Ver en 360°</a></div></div></div>`,c.c)}
+function canjear(b){b.textContent='Canjeado';b.classList.add('ok');sumar('Cupón canjeado')}
+function sumar(t){timbres++;$('timbres').textContent=timbres;toast(`<i class="ph-fill ph-seal-check"></i>${t} · +1 timbre en tu Pasaporte`)}
+function abrirHito(id){const h=HITOS.find(x=>x.id===id);if(h.z!==zonaAct){zonaAct=h.z;pines();etiquetas()}if(selId!==null){selId=null;pines()}resaltar(id);
+  if(id==='faro')map.flyTo({center:FARO,zoom:18,pitch:68,bearing:map.getBearing()+30,duration:1800,padding:{right:400}});
+  else map.flyTo({center:h.ll,zoom:18.3,pitch:64,bearing:map.getBearing()+25,duration:1700,padding:{right:400}});
+  const cerca=LOC.filter(l=>!l.vac&&l.z===h.z).map(l=>({l,d:dist(l.ll,h.ll)})).sort((a,b)=>a.d-b.d).slice(0,3);
+  ficha(cab('ph-crown-simple','Patrimonio',h.orden?`Parada ${h.orden} de 4`:'Ícono de la ciudad')+`<div class="ficha__body"><div class="foto" style="--foto:linear-gradient(135deg,${id==='faro'?'#C8102E':'#B88A2E'},#1F2328)"><i class="ph-duotone ${h.ic}"></i><span class="badge"><i class="ph-fill ph-stamp" style="color:var(--brand)"></i>Suma 1 timbre</span></div>
+   <div class="det"><h3>${h.n}</h3><p class="texto">${h.txt}</p><div class="datos">${h.datos.map(([a,b])=>`<div class="dato"><b>${a}</b><small>${b}</small></div>`).join('')}</div>
+   <div class="sec">Cerca de aquí</div>${cerca.map(({l,d})=>{const c=CAT[l.cat];return `<div class="fila" style="--c:${c.c}" onclick="abrir(${l.id})">${mini(l,c)}<span><b>${l.n}</b><small>a ${Math.round(d)} m${l.cup?' · con cupón':''}</small></span></div>`}).join('')}
+   <div class="acc"><button class="btn btn--pri" onclick="sumar('${h.n}')"><i class="ph-bold ph-stamp"></i>Estoy aquí: marcar timbre</button>
+   <a class="btn btn--ghost" target="_blank" href="${sv(h.ll)}"><i class="ph-bold ph-globe-hemisphere-west"></i>Ver en 360°</a><a class="btn btn--wsp" target="_blank" href="${ruta(h.ll)}" style="background:#F1F3F5;color:var(--ink);box-shadow:none"><i class="ph-bold ph-navigation-arrow"></i>Cómo llegar</a></div></div></div>`,id==='faro'?'#C8102E':'#1F2328')}
+
+function abrirCerro(){cerrar();const mid=SENDERO[Math.floor(SENDERO.length*.62)];
+  ficha(cab('ph-mountains','Naturaleza','Sendero')+`<div class="ficha__body"><div class="foto" style="--foto:linear-gradient(135deg,#16A34A,#1F2328)"><i class="ph-duotone ph-mountains"></i><span class="badge"><i class="ph-fill ph-person-simple-hike" style="color:#16A34A"></i>Dificultad media</span><span class="badge badge--r" style="color:#16A34A"><i class="ph-fill ph-sun-horizon"></i>Mejor: temprano</span></div>
+  <div class="det"><h3>Sendero Cerro Grande</h3><div class="meta"><span><i class="ph ph-map-pin"></i>Sector oriente de La Serena</span><span><i class="ph ph-path"></i>Camino de tierra</span></div>
+   <p class="texto">El cerro favorito de los serenenses para caminar y trotar. Desde la cumbre se ve toda la bahía, desde Coquimbo hasta el Faro. El trazado es el camino real que registra OpenStreetMap.</p>
+   <div class="datos"><div class="dato"><b>${(LARGO/1000).toFixed(1).replace('.',',')} km</b><small>por tramo</small></div><div class="dato"><b>≈ 400 m</b><small>de desnivel</small></div><div class="dato"><b>2–3 h</b><small>ida y vuelta</small></div></div>
+   <button class="btn btn--pri" style="width:100%;margin-top:12px" onclick="recorrerSendero()"><i class="ph-bold ph-play"></i>Recorrer el sendero en 3D</button>
+   <div class="sec">Míralo en Street View</div>
+   <a class="fila" style="--c:#16A34A;text-decoration:none;color:inherit" target="_blank" href="${sv(SENDERO[0])}"><span class="fila__i" style="background-image:url(pan-cerro.jpg);background-position:20% 70%"></span><span><b>Acceso al sendero</b><small>Ver en 360° (si hay cobertura)</small></span></a>
+   <a class="fila" style="--c:#16A34A;text-decoration:none;color:inherit" target="_blank" href="${sv(mid)}"><span class="fila__i" style="background-image:url(pan-cerro.jpg);background-position:55% 40%"></span><span><b>Mirador a la bahía</b><small>Ver en 360° (si hay cobertura)</small></span></a>
+   <a class="fila" style="--c:#16A34A;text-decoration:none;color:inherit" target="_blank" href="${sv(CUMBRE)}"><span class="fila__i" style="background-image:url(pan-cerro.jpg);background-position:85% 15%"></span><span><b>Cumbre</b><small>Ver en 360° (si hay cobertura)</small></span></a>
+   <div class="sec">Antes de subir</div>
+   <div class="tips"><div><i class="ph-fill ph-drop"></i>Lleva al menos 1,5 litros de agua: no hay puntos de agua.</div><div><i class="ph-fill ph-sun"></i>Casi no hay sombra: gorro y bloqueador.</div><div><i class="ph-fill ph-clock"></i>Sal temprano o a media tarde y baja antes de que oscurezca.</div></div>
+   <div class="sec">Para después</div>${LOC.filter(l=>l.z==='cerro'||l.cat==='comer').slice(0,2).map(l=>{const c=CAT[l.cat];return `<div class="fila" style="--c:${c.c}" onclick="abrir(${l.id})">${mini(l,c)}<span><b>${l.n}</b><small>${l.cup||l.ev||''}</small></span></div>`}).join('')}
+   <div class="acc"><a class="btn btn--pri" target="_blank" href="${ruta(SENDERO[0])}"><i class="ph-bold ph-navigation-arrow"></i>Cómo llegar al acceso</a></div></div></div>`,'#16A34A')}
+let anim=null,cam=null;
+function recorrerSendero(){parar();cerrar();
+  const el=document.createElement('div');el.className='caminante';cam&&cam.remove();cam=new maplibregl.Marker({element:el}).setLngLat(SENDERO[0]).addTo(map);
+  guiaOn('cerro','Subiendo al Cerro Grande',`<i class="ph-bold ph-stop"></i>Detener`,finGuia);
+  let acc=[0];for(let i=1;i<SENDERO.length;i++)acc.push(acc[i-1]+dist(SENDERO[i-1],SENDERO[i]));
+  const T=38000,t0=performance.now();let rumbo=map.getBearing();
+  const punto=s=>{let i=acc.findIndex(a=>a>=s);if(i<=0)return SENDERO[0];const f=(s-acc[i-1])/(acc[i]-acc[i-1]||1);return[SENDERO[i-1][0]+(SENDERO[i][0]-SENDERO[i-1][0])*f,SENDERO[i-1][1]+(SENDERO[i][1]-SENDERO[i-1][1])*f]};
+  (function paso(now){const k=Math.min(1,(now-t0)/T),s=k*LARGO,p=punto(s),ad=punto(Math.min(LARGO,s+160));
+    const b=Math.atan2((ad[0]-p[0])/mlon(p[1]),(ad[1]-p[1])/M2LAT)*180/Math.PI;let d=((b-rumbo+540)%360)-180;rumbo+=d*.04;
+    cam.setLngLat(p);map.jumpTo({center:p,bearing:rumbo,pitch:60,zoom:15.3});$('gN').textContent=(s/1000).toFixed(1).replace('.',',')+' km';
+    if(k<1)anim=requestAnimationFrame(paso);else{finGuia();sumar('¡Cumbre del Cerro Grande!');map.easeTo({center:CUMBRE,zoom:14.2,pitch:65,bearing:rumbo+160,duration:4000})}})(t0)}
+
+function guiaOn(tipo,txt,btn,fn){guia={tipo};$('gT').textContent=txt;$('gSig').innerHTML=btn;$('gSig').onclick=fn;$('guia').classList.add('guia--on')}
+function finGuia(){cancelAnimationFrame(anim);if(guia&&guia.tipo==='plaza'){map.setLayoutProperty('ruta','visibility','none');map.setLayoutProperty('ruta-borde','visibility','none')}guia=null;$('guia').classList.remove('guia--on');etiquetas()}
+function rutaPlaza(){const ord=HITOS.filter(h=>h.orden).sort((a,b)=>a.orden-b.orden);let i=0;
+  map.setLayoutProperty('ruta','visibility','visible');map.setLayoutProperty('ruta-borde','visibility','visible');
+  const paso=()=>{const h=ord[i];guiaOn('plaza',h.n,i<ord.length-1?'Siguiente <i class="ph-bold ph-arrow-right"></i>':'Terminar <i class="ph-bold ph-flag-checkered"></i>',()=>{if(i<ord.length-1){i++;paso()}else{finGuia();cerrar();toast('<i class="ph-fill ph-trophy"></i>¡Ruta patrimonial completa!');zona('plaza')}});$('gN').textContent=(i+1)+'/4';etiquetas();abrirHito(h.id)};paso()}
+
+function lista(){const arr=visibles();
+  ficha(cab('ph-list-bullets','Panoramas de hoy',arr.length+' lugares')+`<div class="ficha__body"><div class="det">
+   <button class="opcion" style="background:linear-gradient(135deg,#C8102E,#7E0A1C);border:0" onclick="rutaPlaza()"><i class="ph ph-path"></i><span><b>Ruta patrimonial de la Plaza</b><small>4 paradas · 25 min a pie · 4 timbres</small></span><i class="ph ph-caret-right"></i></button>
+   <button class="opcion" style="background:linear-gradient(135deg,#16A34A,#14532D);border:0" onclick="zona('cerro')"><i class="ph ph-mountains"></i><span><b>Sendero Cerro Grande</b><small>${(LARGO/1000).toFixed(1).replace('.',',')} km · vista a toda la bahía</small></span><i class="ph ph-caret-right"></i></button>
+   ${arr.map(l=>{const c=CAT[l.cat];return `<div class="fila" style="--c:${c.c}" onclick="abrir(${l.id})">${mini(l,c)}<span><b>${l.n}</b><small>${l.r?'★ '+nota(l.r)+' · ':''}${l.p} · ${l.cup?'Cupón: '+l.cup:l.ev||l.h}</small></span></div>`}).join('')}</div></div>`,'#C8102E')}
+function publicar(){if(vista==='camara')ir('mapa');
+  ficha(cab('ph-storefront','Registrar mi local','Con la Cámara')+`<div class="ficha__body"><div class="det"><h3>Suma tu local a La Serena Vice</h3><p class="texto"><b>El registro es gratis.</b> Lo valida la Cámara de Comercio y Turismo de La Serena; una vez aprobado, tu local aparece en el mapa con sello de socio y puedes subir cupones y panoramas cuando quieras.</p>
+   <label class="campo">Nombre del local<input placeholder="Ej: Oriente"></label>
+   <label class="campo">RUT de la empresa<input placeholder="Ej: 76.123.456-7"></label>
+   <label class="campo">Rubro<select>${Object.values(CAT).map(c=>`<option>${c.n}</option>`).join('')}</select></label>
+   <label class="campo">Dirección<input placeholder="Ej: Cordovez 450, centro"></label>
+   <label class="campo">¿Eres socio de la Cámara?<select><option>Sí, ya soy socio</option><option>No, quiero afiliarme</option></select></label>
+   <label class="campo">WhatsApp o Instagram del local<input placeholder="+56 9 ... o @milocal"></label>
+   <div class="acc"><button class="btn btn--pri" onclick="cerrar();toast('<i class=&quot;ph-fill ph-check-circle&quot;></i>Registro enviado: la Cámara lo valida y tu local aparece en el mapa')"><i class="ph-bold ph-paper-plane-tilt"></i>Enviar registro a la Cámara</button></div></div></div>`,'#C8102E')}
+function pasaporte(){if(vista==='camara')ir('mapa');
+  const p=[...HITOS.map(h=>h.n),'Cumbre del Cerro Grande'];
+  ficha(cab('ph-heart','Pasaporte Serenense',timbres+' timbres')+`<div class="ficha__body"><div class="det"><h3>Tu Pasaporte Serenense</h3><p class="texto">Suma timbres al visitar lugares, canjear cupones y dejar reseñas. Con 6 timbres ganas un beneficio de los socios de la Cámara.</p>
+   <div class="datos" style="grid-template-columns:repeat(3,1fr)">${p.map((n,i)=>`<div class="dato" style="text-align:center;${i<timbres?'background:#FDECEE':''}"><i class="ph-${i<timbres?'fill':'light'} ph-stamp" style="font-size:1.8rem;color:${i<timbres?'#C8102E':'#B9BEC4'}"></i><small style="display:block">${n}</small></div>`).join('')}</div></div></div>`,'#C8102E')}
+function camara(l){
+  ficha(`<div class="strip" style="--strip:#1F2328"><span class="strip__l"><i class="ph-fill ph-chart-bar"></i>Panel de la Cámara</span><span class="strip__r">Últimos 30 días</span></div>
+  <div class="ficha__body"><div class="det">
+   <div class="kpis"><div class="kpi"><i class="ph-fill ph-eye"></i><b>12.480</b><small>visitas a fichas</small><em>▲ 18%</em></div>
+   <div class="kpi"><i class="ph-fill ph-ticket"></i><b>1.932</b><small>cupones canjeados</small><em>▲ 24%</em></div>
+   <div class="kpi"><i class="ph-fill ph-star"></i><b>4,6</b><small>nota · 2.411 reseñas</small><em>▲ 0,1</em></div>
+   <div class="kpi"><i class="ph-fill ph-person-simple-hike"></i><b>3.140</b><small>subidas al Cerro Grande</small><em>▲ 9%</em></div></div>
+   <div class="bloque"><h5><i class="ph-bold ph-ticket"></i>Canjes por rubro</h5>${[['Comer',100],['Café y dulces',78],['Noche',55],['Cultura',34],['Naturaleza',30],['Compras',22]].map(([n,v])=>`<div class="barra"><span>${n}</span><div style="width:${v*1.6}px"></div><b>${Math.round(v*7.6)}</b></div>`).join('')}</div>
+   <div class="bloque"><h5><i class="ph-bold ph-globe-hemisphere-west"></i>Origen de visitantes</h5>${[['Región',38],['Santiago',31],['Argentina',19],['Brasil',8],['Otros',4]].map(([n,v])=>`<div class="barra"><span>${n}</span><div style="width:${v*4.2}px;background:#1F2328"></div><b>${v}%</b></div>`).join('')}</div>
+   <div class="alerta"><i class="ph-fill ph-lightbulb"></i><div>Calle Matta tiene <b>40% menos flujo</b> que Cordovez los martes. Sugerencia: destacar el Museo Histórico y activar un cupón en Matta ese día.</div></div>
+   ${l?`<div class="bloque" style="border-color:#C8102E"><h5><i class="ph-fill ${l.vac?'ph-storefront':'ph-map-pin'}"></i>${l.vac?'Local disponible':l.n}</h5><p style="font-size:.8rem;color:#6B7178;line-height:1.45">${l.vac?'Sin actividad hace 3 meses. Se puede ofrecer a un nuevo socio o a una pyme de un programa Sercotec.':`Visitas 30 días: <b>${400+l.id*37}</b> · Canjes: <b>${40+l.id*9}</b>`}</p></div>`:''}
+  </div></div>`,'#1F2328');if(l){map.flyTo({center:l.ll,zoom:18,duration:1200,padding:{right:400}});setTimeout(()=>{$('ficha').querySelector('.ficha__body').scrollTop=1e5},50)}}
+
+let gir=false,raf;function girar(){if(gir){parar();return}gir=true;$('bGiro').classList.add('chip-btn--on');(function g(){if(!gir)return;map.rotateTo((map.getBearing()+.12)%360,{duration:0});raf=requestAnimationFrame(g)})()}
+function parar(){gir=false;cancelAnimationFrame(raf);$('bGiro').classList.remove('chip-btn--on')}
+map.on('mousedown',parar);map.on('touchstart',parar);
+</script>
+</body>
+</html>
